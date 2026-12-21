@@ -1,0 +1,71 @@
+rules_version = '2';
+// Webinar navideño PDB · SED 2026 · proyecto webinar-sed-navidad
+// No hay inicio de sesión (ni estudiantes ni presentadora), así que estas reglas
+// validan la FORMA de cada documento, no QUIÉN lo escribe. Compromiso aceptado:
+// alguien que conozca el enlace y sepa programar podría cambiar el momento abierto,
+// aprobar/descartar textos o borrar respuestas. Para un webinar de una hora es
+// razonable; después del webinar, cambia todo a "allow read, write: if false".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Momento abierto (lo escribe la vista presentadora o el panel de control).
+    match /estado/{id} {
+      allow read: if true;
+      allow create, update: if id == 'actual'
+        && request.resource.data.keys().hasOnly(['momento', 'ronda', 't'])
+        && request.resource.data.momento in ['intro','0','s1','1a','1b','1c','s2','2a','fa','2b','fb','2c','fc','s3','3','fin']
+        && request.resource.data.ronda is int && request.resource.data.ronda >= 1 && request.resource.data.ronda < 1000
+        && request.resource.data.t == request.time;
+      allow delete: if false;
+    }
+
+    // Latido de cada celular (cuenta "conectados"). Sin datos personales.
+    match /conectados/{id} {
+      allow read: if true;
+      allow create, update: if id.size() <= 40
+        && request.resource.data.keys().hasOnly(['t'])
+        && request.resource.data.t == request.time;
+      allow delete: if true;   // botón "Borrar respuestas"
+    }
+
+    // Respuestas anónimas.
+    match /respuestas/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.t == request.time
+        && (escala() || bienvenida() || texto());
+      // Solo la bandeja "Por revisar": de 'revisar' a 'ok' o 'descartado', sin tocar nada más.
+      allow update: if resource.data.get('estado', '') == 'revisar'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.estado in ['ok', 'descartado'];
+      allow delete: if true;   // botón "Borrar respuestas"
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+
+  function d() { return request.resource.data; }
+  function grosero(s) {
+    return s.lower().matches('.*(puta|hijueputa|malparid|gonorrea|fuck|shit|bitch|merde|putain|salope|connard|encul|maricon|nigg|sudaca|veneco).*');
+  }
+  function textoValido(s, max) {
+    return s is string && s.size() >= 1 && s.size() <= max && !grosero(s);
+  }
+  function escala() {
+    return d().keys().hasOnly(['m', 'v', 't']) && d().keys().hasAll(['m', 'v', 't'])
+      && d().m in ['1a','1b','1c','2a','2b','2c']
+      && d().v is int && d().v >= 1 && d().v <= 5;
+  }
+  function bienvenida() {
+    return d().m == '0' && d().v is int && d().v >= 0 && d().v <= 19
+      && ((d().keys().hasOnly(['m', 'v', 't']))
+          || (d().keys().hasOnly(['m', 'v', 'txt', 'estado', 't']) && d().keys().hasAll(['txt', 'estado'])
+              && textoValido(d().txt, 60) && d().estado in ['ok', 'revisar']));
+  }
+  function texto() {
+    return d().keys().hasOnly(['m', 'txt', 'estado', 't']) && d().keys().hasAll(['m', 'txt', 'estado', 't'])
+      && d().m in ['fa','fb','fc','3']
+      && textoValido(d().txt, 80) && d().estado in ['ok', 'revisar'];
+  }
+}
