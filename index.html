@@ -36,6 +36,14 @@ h1{font-size:46px;font-weight:900;color:#253746;margin:26px 0 6px;line-height:1.
 .pf{text-align:center;color:#888;font-size:11px;margin-top:auto;padding:14px}
 .n i,.o i{display:block;font-style:normal;font-weight:600;font-size:13px;color:#555}.n u{display:block;text-decoration:none;font-weight:600;font-size:13px;color:#1BA9A8}.o i{font-size:11px}.bars{height:310px!important}.o{padding:5px 12px!important}.lights{position:absolute;top:0;left:0;right:0;height:40px}.lights span{position:absolute;width:12px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
 /* ===== Ajustes para página real ===== */
+.lvn{display:block;font-size:11px;font-weight:800;color:#888;letter-spacing:.3px}
+.le{display:block;font-weight:900;color:#253746;font-size:17px;line-height:1.2}
+.lf{display:block;font-weight:900;color:#1BA9A8;font-size:17px;line-height:1.2}
+.ls{display:block;font-weight:600;color:#888;font-size:11px;font-style:normal;margin-top:2px}
+.n .le,.n .lf{font-size:19px}.n .lvn{font-size:13px}.n .ls{font-size:12px}
+.tlab .le,.tlab .lf{display:inline;font-size:17px}.tlab .lvn{display:inline;font-size:12px}.tlab .ls{display:block;font-size:11px}
+.o div .lvn{font-size:11px}.o div .le,.o div .lf{font-size:16px}.o div .ls{font-size:11px}
+.say span{font-size:17px}.done .ls{margin-top:8px;font-size:12px}
 body{width:auto!important;height:auto!important;display:block!important;background:#fff!important;color:#253746}
 button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
@@ -348,26 +356,43 @@ const MOMENTS=[
 ];
 const MBY=Object.fromEntries(MOMENTS.map(m=>[m.id,m]));
 const isQ=m=>m&&!["sep","fin"].includes(m.kind);
-/* Vocabulario de los videos (provisional, del artefacto). El video 3 aún no tiene lugar ni palabras. */
+/* Vocabulario y slangs de los videos (contenido/videos-nessa.txt) */
 const VIDEOS=[
-  {id:"v1",l:"en",place:"Reino Unido o Estados Unidos",words:[
-    {w:"the Christmas tree",es:"el árbol de Navidad",ex:"We decorate the Christmas tree together.",exEs:"Decoramos juntos el árbol de Navidad."},
-    {w:"stockings",es:"las medias navideñas",pl:true,ex:"The stockings hang by the fireplace.",exEs:"Las medias cuelgan junto a la chimenea."},
-    {w:"carols",es:"los villancicos",pl:true,ex:"We sing carols with our neighbors.",exEs:"Cantamos villancicos con nuestros vecinos."},
-    {w:"presents",es:"los regalos",pl:true,ex:"The children open their presents in the morning.",exEs:"Los niños abren sus regalos en la mañana."},
-    {w:"mince pies",es:"los mince pies (pastelitos de frutos secos)",pl:true,ex:"Mince pies are a Christmas treat in the UK.",exEs:"Los mince pies son un dulce navideño en el Reino Unido."},
-    {w:"Boxing Day",es:"el Boxing Day (26 de diciembre)",ex:"On Boxing Day, we visit our relatives.",exEs:"El Boxing Day visitamos a nuestros familiares."},
-    {w:"the fireplace",es:"la chimenea",ex:"We sit by the fireplace and drink hot chocolate.",exEs:"Nos sentamos junto a la chimenea y tomamos chocolate caliente."},
-    {w:"Christmas lights",es:"las luces de Navidad",pl:true,ex:"The Christmas lights make the street look magical.",exEs:"Las luces de Navidad hacen que la calle se vea mágica."}]},
-  {id:"v2",l:"fr",place:"Francia",words:[
-    {w:"le sapin de Noël",es:"el árbol de Navidad",ex:"Nous décorons le sapin de Noël ensemble.",exEs:"Decoramos juntos el árbol de Navidad."},
-    {w:"le Père Noël",es:"Papá Noel",ex:"Les enfants écrivent une lettre au Père Noël.",exEs:"Los niños escriben una carta a Papá Noel."},
-    {w:"le réveillon",es:"la cena de Nochebuena (24 de diciembre)",ex:"Le réveillon se passe en famille.",exEs:"La cena de Nochebuena es en familia."},
-    {w:"la bûche de Noël",es:"el postre en forma de tronco",ex:"La bûche de Noël est mon dessert préféré.",exEs:"El tronco de Navidad es mi postre favorito."},
-    {w:"le marché de Noël",es:"el mercado navideño",ex:"Nous visitons le marché de Noël le week-end.",exEs:"Visitamos el mercado navideño el fin de semana."},
-    {w:"les cadeaux",es:"los regalos",pl:true,ex:"Les cadeaux sont sous le sapin.",exEs:"Los regalos están debajo del árbol."},
-    {w:"la crèche",es:"el pesebre",ex:"Nous installons la crèche dans le salon.",exEs:"Armamos el pesebre en la sala."},
-    {w:"Joyeux Noël",es:"Feliz Navidad",phrase:true,ex:"Joyeux Noël à tous !",exEs:"¡Feliz Navidad a todos!"}]}
+  {id:"v1",l:"en",place:"Uruguay",words:[
+    {w:"celebrate",es:"celebrar",nf:true,ex:"I like to celebrate Christmas at home.",exEs:"Me gusta celebrar la Navidad en casa."},
+    {w:"family",es:"la familia",ex:"My family loves Christmas.",exEs:"A mi familia le encanta la Navidad."},
+    {w:"to join in community",es:"reunirse en comunidad",nf:true,ex:"It is nice to join in community in December.",exEs:"Es bonito reunirse en comunidad en diciembre."},
+    {w:"desserts",es:"los postres",pl:true,ex:"I'm not really a fan of desserts like natilla.",exEs:"No soy muy fan de postres como la natilla."},
+    {w:"Christmas",es:"la Navidad",ex:"I don't celebrate Christmas.",exEs:"Yo no celebro la Navidad."},
+    {w:"The more, the merrier!",es:"¡Entre más, mejor!",phrase:true,ex:"I like to invite family and close friends for our pre-Christmas party. The more, the merrier!",exEs:"Me gusta invitar a familia y amigos cercanos a nuestra fiesta prenavideña. ¡Entre más, mejor!"},
+    {w:"I'm obsessed with the desserts",es:"Me fascinan los postres",phrase:true,ex:"I'm obsessed with the desserts!",exEs:"¡Me fascinan los postres!"},
+    {w:"Natilla is not my cup of tea.",es:"La natilla no es lo mío.",phrase:true,ex:"Natilla is not my cup of tea.",exEs:"La natilla no es lo mío."},
+    {w:"Je kiffe la natilla !",l:"fr",es:"¡Me fascina la natilla!",phrase:true,ex:"Je kiffe la natilla !",exEs:"¡Me fascina la natilla!"}]},
+  {id:"v2",l:"en",place:"Canadá",words:[
+    {w:"holidays",es:"las fiestas / vacaciones",pl:true,ex:"I love the holidays because I can rest.",exEs:"Me encantan las fiestas porque puedo descansar."},
+    {w:"spirit",es:"el espíritu",ex:"Music brings the holiday spirit.",exEs:"La música trae el espíritu navideño."},
+    {w:"amazing food",es:"comida increíble",ex:"We eat amazing food in December.",exEs:"Comemos comida increíble en diciembre."},
+    {w:"snow",es:"la nieve",ex:"I want to see the snow one day.",exEs:"Quiero ver la nieve algún día."},
+    {w:"landscape",es:"el paisaje",ex:"The landscape is beautiful in the mountains.",exEs:"El paisaje es hermoso en las montañas."},
+    {w:"It puts me in the holiday spirit",es:"Me pone en modo navideño",phrase:true,ex:"Listening to Christmas music on the radio always puts me in the holiday spirit.",exEs:"Escuchar música navideña en la radio siempre me pone en modo navideño."},
+    {w:"I'm really into the Christmas music.",es:"Me gusta bastante la música navideña.",phrase:true,ex:"I'm really into the Christmas music.",exEs:"Me gusta bastante la música navideña."},
+    {w:"I can't stand the Christmas music.",es:"No soporto la música navideña.",phrase:true,ex:"I can't stand the Christmas music.",exEs:"No soporto la música navideña."}]},
+  {id:"v3",l:"fr",place:"Francia",words:[
+    {w:"les traditions de Noël",es:"las tradiciones navideñas",pl:true,ex:"Les traditions de Noël, c'est top !",exEs:"¡Las tradiciones navideñas son lo máximo!"},
+    {w:"le Père Noël",es:"Papá Noel",ex:"Le Père Noël, c'est comme ci, comme ça.",exEs:"Papá Noel, ni fu ni fa."},
+    {w:"un long dîner (le réveillon)",es:"una cena larga (la cena de Nochebuena)",ex:"Un long dîner, ça me saoule.",exEs:"Una cena larga, ¡qué pereza!"},
+    {w:"le sapin",es:"el árbol de Navidad",ex:"Le sapin, ce n'est pas trop mon truc.",exEs:"El árbol de Navidad no es lo mío."},
+    {w:"les cadeaux",es:"los regalos",pl:true,ex:"J'aime bien les cadeaux.",exEs:"Me gustan bastante los regalos."},
+    {w:"J'aime bien le sapin",es:"Me gusta bastante el árbol",phrase:true,ex:"J'aime bien le sapin.",exEs:"Me gusta bastante el árbol de Navidad."}]},
+  {id:"v4",l:"en",place:"Alemania",words:[
+    {w:"very traditional",es:"muy tradicional",nf:true,ex:"I like very traditional music and songs.",exEs:"Me gusta la música y las canciones muy tradicionales."},
+    {w:"miss the food and dancing",es:"extrañar la comida y el baile",nf:true,ex:"I miss getting gifts on the 24th.",exEs:"Extraño recibir regalos el 24."},
+    {w:"little huts",es:"las casetas / chalecitos",pl:true,ex:"I don't like the little huts because they are crowded.",exEs:"No me gustan las casetas porque están llenas de gente."},
+    {w:"families come together",es:"las familias se reúnen",nf:true,ex:"I love when families come together in December.",exEs:"Me encanta cuando las familias se reúnen en diciembre."},
+    {w:"winter time",es:"el invierno",ex:"I don't like wintertime. It is too cold.",exEs:"No me gusta el invierno. Hace mucho frío."},
+    {w:"The little huts are pretty cool.",es:"Las casetas son chéveres.",phrase:true,ex:"The little huts are pretty cool.",exEs:"Las casetas son chéveres."},
+    {w:"Je kiffe les petits chalets !",l:"fr",es:"¡Me fascinan las casetas!",phrase:true,ex:"Je kiffe les petits chalets !",exEs:"¡Me fascinan las casetas!"},
+    {w:"J'aime bien les petits chalets",l:"fr",es:"Me gustan bastante las casetas",phrase:true,ex:"J'aime bien les petits chalets.",exEs:"Me gustan bastante las casetas."}]}
 ];
 const params=new URLSearchParams(location.search), MODE=params.get("modo");
 const setMoment=(id,ronda,rev)=>setDoc(EST,rev?{momento:id,ronda:ronda||curRonda||1,rev:true,t:serverTimestamp()}:{momento:id,ronda:ronda||curRonda||1,t:serverTimestamp()});
@@ -415,8 +440,8 @@ if(MODE==="presentador"){
     const i=MOMENTS.indexOf(m);$("#p-pos").textContent=(i+1)+" / "+MOMENTS.length;
     const B=$("#p-body");B.dataset.kind=m.kind;B.innerHTML="";
     if(m.kind==="sep"||m.kind==="fin")B.innerHTML=`<div class="sep"><div class="big${m.kind==="fin"?"":" t"}">${esc(m.big)}</div><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>`;
-    if(m.kind==="scale"){B.innerHTML=`<div class="bars" style="width:1040px">${LEVELS.map((L,i)=>`<div class="b"><div class="bar" style="height:0%;background:${COLORS[i]}">0</div><div class="e">${TREES[i]}</div><div class="n">${esc(lvl(i))}<i>🇨🇴 ${esc(L.es)}</i><i>${esc(L.en)}</i><u>${esc(L.fr)}</u></div></div>`).join("")}</div>`;}
-    if(m.kind==="thermo"){B.innerHTML=`<div class="thermo"><div class="tube"><i style="height:0%"></i></div><div class="tlab">${LEVELS.map((L,i)=>`<div>${TREES[i].replace('width="58" height="58"','width="34" height="34"')}<span>${esc(lvl(i))} · ${esc(L.es)}<i> · ${esc(L.en)} · ${esc(L.fr)}</i></span></div>`).join("")}</div><div><div class="tavg"><small>PROMEDIO · AVERAGE · MOYENNE</small><span>–</span></div><div class="mini">${COLORS.map(c=>`<div style="background:${c};height:0">0</div>`).join("")}</div></div></div>`;}
+    if(m.kind==="scale"){B.innerHTML=`<div class="bars" style="width:1040px">${LEVELS.map((L,i)=>`<div class="b"><div class="bar" style="height:0%;background:${COLORS[i]}">0</div><div class="e">${TREES[i]}</div><div class="n"><span class="lvn">${esc(lvl(i))}</span><span class="le" lang="en">${esc(L.en)}</span><span class="lf" lang="fr">${esc(L.fr)}</span><span class="ls">🇨🇴 ${esc(L.es)}</span></div></div>`).join("")}</div>`;}
+    if(m.kind==="thermo"){B.innerHTML=`<div class="thermo"><div class="tube"><i style="height:0%"></i></div><div class="tlab">${LEVELS.map((L,i)=>`<div>${TREES[i].replace('width="58" height="58"','width="34" height="34"')}<span><span class="lvn">${esc(lvl(i))} </span><span class="le" lang="en">${esc(L.en)}</span> · <span class="lf" lang="fr">${esc(L.fr)}</span><span class="ls">🇨🇴 ${esc(L.es)}</span></span></div>`).join("")}</div><div><div class="tavg"><small>PROMEDIO · AVERAGE · MOYENNE</small><span>–</span></div><div class="mini">${COLORS.map(c=>`<div style="background:${c};height:0">0</div>`).join("")}</div></div></div>`;}
     if(m.kind==="loc"){B.innerHTML=`<div class="loc"><div class="c1"></div><div class="c2"></div><div class="cols"><h3>🏫 COLEGIOS</h3><div class="cl"></div></div></div>`;}
     if(m.kind==="wall"||m.kind==="build")B.innerHTML=`<div class="wall"></div>`;
     if(m.kind==="spot"){const v=LV[m.video];B.innerHTML=`<div class="spotp"><div class="vph"><b>${v.flag}</b><strong>Video ${m.video+1} · ${esc(v.place)}</strong><span>▶ Reproduce el video aquí</span></div><div class="sws">${v.spot.map((w,i)=>`<div class="sw"><span class="mk"></span><span lang="${v.l}">${esc(w)}</span><em><i style="width:0%"></i></em><b>0</b></div>`).join("")}</div></div>`;}
@@ -559,7 +584,7 @@ const WAIT=`<div class="card"><div class="wait"><span class="em" aria-hidden="tr
 function head(m){return `<div class="hd"><small>${esc(m.tag.replace(/^\S+\s/,""))}</small><p>${esc(m.en)}</p><p style="font-size:17px;margin-top:8px;opacity:.95">${esc(m.fr)}</p><small style="margin-top:8px">🇨🇴 ${esc(m.es)}</small></div>`;}
 function thanks(m,v){
   let t="✅ ¡Respuesta enviada! Mira la pantalla.";
-  if(m.kind==="scale"||m.kind==="thermo"){const L=LEVELS[v-1];return `<div class="done">✅ ¡Voto enviado! Elegiste <b>${esc(lvl(v-1))} · ${esc(L.es)}</b><ul class="say"><li><span class="lt">EN</span><span>${esc(L.en)}</span><span class="drow">${spkBtns(L.en,"en")}</span></li><li><span class="lt fr">FR</span><span>${esc(L.fr)}</span><span class="drow">${spkBtns(L.fr,"fr")}</span></li></ul></div>`;}
+  if(m.kind==="scale"||m.kind==="thermo"){const L=LEVELS[v-1];return `<div class="done">✅ ¡Voto enviado! Elegiste <b>${esc(lvl(v-1))}</b><ul class="say"><li><span class="lt">EN</span><span>${esc(L.en)}</span><span class="drow">${spkBtns(L.en,"en")}</span></li><li><span class="lt fr">FR</span><span>${esc(L.fr)}</span><span class="drow">${spkBtns(L.fr,"fr")}</span></li></ul><span class="ls">🇨🇴 ${esc(L.es)}</span></div>`;}
   if(v==="revisar")t="✅ Recibido. La presentadora lo revisa antes de mostrarlo en pantalla.";
   return `<div class="done">${t}</div>`;
 }
@@ -580,7 +605,7 @@ function render(){
   if(done!==undefined){body.innerHTML=thanks(m,done);return;}
   const showErr=(err,msg)=>{err.textContent=msg;err.classList.toggle("hidden",false);};
   if(m.kind==="scale"||m.kind==="thermo"){
-    body.innerHTML=`<div class="opts" role="radiogroup" aria-label="${esc(m.es)}">${LEVELS.map((L,i)=>`<button type="button" class="o" role="radio" aria-checked="false" data-n="${i+1}"><span>${TREES[i].replace('width="58" height="58"','width="40" height="40"')}</span><div>${esc(lvl(i))}<i>🇨🇴 ${esc(L.es)}</i><i>${esc(L.en)} · ${esc(L.fr)}</i></div></button>`).join("")}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
+    body.innerHTML=`<div class="opts" role="radiogroup" aria-label="${esc(m.es)}">${LEVELS.map((L,i)=>`<button type="button" class="o" role="radio" aria-checked="false" data-n="${i+1}"><span>${TREES[i].replace('width="58" height="58"','width="40" height="40"')}</span><div><span class="lvn">${esc(lvl(i))}</span><span class="le" lang="en">${esc(L.en)}</span><span class="lf" lang="fr">${esc(L.fr)}</span><span class="ls">🇨🇴 ${esc(L.es)}</span></div></button>`).join("")}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
     let sel=0;const opts=$$(".o",body),btn=$(".btn",body),err=$(".err",body);
     opts.forEach(o=>o.addEventListener("click",()=>{sel=+o.dataset.n;opts.forEach(x=>{const on=x===o;x.classList.toggle("sel",on);x.setAttribute("aria-checked",on);});btn.disabled=false;}));
     btn.onclick=()=>sel&&send(m,{v:sel},btn,err,sel);
@@ -597,7 +622,7 @@ function render(){
   if(m.kind==="build")return renderBuild(m,body);
   if(m.kind==="wall"||m.kind==="cloud"){
     const v=VIDEOS[m.video];
-    const sug=m.kind==="wall"?(v?`<p class="mut" style="margin-top:10px">Ideas de palabras del video:</p><div class="sug">${v.words.map(w=>`<button type="button" lang="${v.l}">${esc(w.w)}</button>`).join("")}</div>`:`<p class="mut" style="margin-top:10px">Usa una palabra que escuchaste en el video.</p>`):"";
+    const sug=m.kind==="wall"?(v?`<p class="mut" style="margin-top:10px">Ideas de palabras del video:</p><div class="sug">${v.words.filter(w=>!w.phrase).map(w=>`<button type="button" lang="${v.l}">${esc(w.w)}</button>`).join("")}</div>`:`<p class="mut" style="margin-top:10px">Usa una palabra que escuchaste en el video.</p>`):"";
     body.innerHTML=`<div class="sec"><label for="f-txt">${m.kind==="wall"?"Tu frase · Your sentence · Ta phrase":"Una palabra o frase corta"}</label><input id="f-txt" type="text" maxlength="${m.max}" autocomplete="off"><div class="cnt"><span>0</span>/${m.max}</div>${sug}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
     const btn=$(".btn",body),err=$(".err",body),inp=$("#f-txt");
     const upd=()=>{$(".cnt span",body).textContent=inp.value.length;btn.disabled=!inp.value.trim();};
@@ -647,11 +672,11 @@ render();
 $("#vcards").innerHTML=VIDEOS.map((v,i)=>`<div style="margin-top:16px" id="vc-${v.id}"><div class="kick" style="color:#1BA9A8">Video ${i+1} · ${LANGS[v.l].name} · ${esc(v.place)}</div><div class="tiles" role="group" aria-label="Palabras del video ${i+1}"></div><div class="detail" aria-live="polite"></div></div>`).join("");
 VIDEOS.forEach(v=>{
   const card=$("#vc-"+v.id),tiles=$(".tiles",card),detail=$(".detail",card);
-  tiles.innerHTML=v.words.map((w,k)=>`<button type="button" class="tile" data-k="${k}" lang="${v.l}" aria-pressed="false">${esc(w.w)}</button>`).join("");
+  tiles.innerHTML=v.words.map((w,k)=>`<button type="button" class="tile" data-k="${k}" lang="${w.l||v.l}" aria-pressed="false">${esc(w.w)}</button>`).join("");
   function show(k){const w=v.words[k];
     $$(".tile",tiles).forEach(t=>t.setAttribute("aria-pressed",+t.dataset.k===k));
-    detail.innerHTML=`<div class="dw" lang="${v.l}">${esc(w.w)}</div><div class="des">${esc(w.es)}</div><p style="margin:8px 0 0"><span lang="${v.l}">${esc(w.ex)}</span><br><small class="mut">${esc(w.exEs)}</small></p><div class="drow">${spk(w.w,v.l,0.95,"Palabra")}${spk(w.w,v.l,0.6,"Despacio")}${spk(w.ex,v.l,0.95,"Frase")}<button type="button" class="sbtn pri" data-build>Armar mi frase</button></div>`;
-    $("[data-build]",detail).addEventListener("click",()=>buildFrom(v.l,w));}
+    const wl=w.l||v.l;detail.innerHTML=`<div class="dw" lang="${wl}">${esc(w.w)}</div><div class="des">${esc(w.es)}</div><p style="margin:8px 0 0"><span lang="${wl}">${esc(w.ex)}</span><br><small class="mut">${esc(w.exEs)}</small></p><div class="drow">${spk(w.w,wl,0.95,"Palabra")}${spk(w.w,wl,0.6,"Despacio")}${spk(w.ex,wl,0.95,"Frase")}<button type="button" class="sbtn pri" data-build>Armar mi frase</button></div>`;
+    $("[data-build]",detail).addEventListener("click",()=>buildFrom(wl,w));}
   tiles.addEventListener("click",e=>{const t=e.target.closest(".tile");if(t)show(+t.dataset.k);});
   show(0);
 });
@@ -672,7 +697,7 @@ const CEL={
 function fillLangs(sel){Object.keys(LANGS).forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=LANGS[l].name;sel.appendChild(o);});}
 fillLangs($("#sel-lang"));fillLangs($("#sel-cel"));
 const crea={l:"en",f:0,k:0};let cur=null;
-const wordsOf=l=>VIDEOS.find(v=>v.l===l).words.filter(w=>!w.phrase);
+const wordsOf=l=>VIDEOS.filter(v=>v.l===l).flatMap(v=>v.words).filter(w=>!w.phrase&&!w.nf&&!w.l);
 function buildCrea(){
   $("#sel-lang").value=crea.l;
   $("#frames").innerHTML=FRAMES[crea.l].map((f,i)=>`<button type="button" class="chip" data-f="${i}" aria-pressed="${i===crea.f}">${esc(f.label)}</button>`).join("");
