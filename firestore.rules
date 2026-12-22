@@ -12,8 +12,9 @@ service cloud.firestore {
     match /estado/{id} {
       allow read: if true;
       allow create, update: if id == 'actual'
-        && request.resource.data.keys().hasOnly(['momento', 'ronda', 't'])
-        && request.resource.data.momento in ['intro','0','s1','1a','1b','1c','s2','2a','fa','2b','fb','2c','fc','s3','3','fin']
+        && request.resource.data.keys().hasOnly(['momento', 'ronda', 'rev', 't'])
+        && request.resource.data.momento in ['intro','0','s1','1a','1b','1c','s2','wa','2a','fa','wb','2b','fb','wc','2c','fc','wd','2d','fd','s3','3','fin']
+        && (!('rev' in request.resource.data) || request.resource.data.rev == true)
         && request.resource.data.ronda is int && request.resource.data.ronda >= 1 && request.resource.data.ronda < 1000
         && request.resource.data.t == request.time;
       allow delete: if false;
@@ -24,6 +25,20 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if id.size() <= 40
         && request.resource.data.keys().hasOnly(['t'])
+        && request.resource.data.t == request.time;
+      allow delete: if true;   // botón "Borrar respuestas"
+    }
+
+    // Word spotting: un documento por celular y momento ("wa_<id del celular>"),
+    // con la lista de palabras tocadas (posiciones 0 a 5). Se reescribe en cada toque.
+    match /toques/{id} {
+      allow read: if true;
+      allow create, update: if id.size() <= 50
+        && request.resource.data.keys().hasOnly(['m', 'w', 't']) && request.resource.data.keys().hasAll(['m', 'w', 't'])
+        && request.resource.data.m in ['wa','wb','wc','wd']
+        && id.matches(request.resource.data.m + '_[A-Za-z0-9]{1,40}')
+        && request.resource.data.w is list && request.resource.data.w.size() <= 6
+        && request.resource.data.w.hasOnly([0, 1, 2, 3, 4, 5])
         && request.resource.data.t == request.time;
       allow delete: if true;   // botón "Borrar respuestas"
     }
@@ -54,7 +69,7 @@ service cloud.firestore {
   }
   function escala() {
     return d().keys().hasOnly(['m', 'v', 't']) && d().keys().hasAll(['m', 'v', 't'])
-      && d().m in ['1a','1b','1c','2a','2b','2c']
+      && d().m in ['1a','1b','1c','2a','2b','2c','2d']
       && d().v is int && d().v >= 1 && d().v <= 5;
   }
   function bienvenida() {
@@ -65,7 +80,7 @@ service cloud.firestore {
   }
   function texto() {
     return d().keys().hasOnly(['m', 'txt', 'estado', 't']) && d().keys().hasAll(['m', 'txt', 'estado', 't'])
-      && d().m in ['fa','fb','fc','3']
+      && d().m in ['fa','fb','fc','fd','3']
       && textoValido(d().txt, 80) && d().estado in ['ok', 'revisar'];
   }
 }

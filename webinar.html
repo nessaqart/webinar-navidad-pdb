@@ -152,6 +152,32 @@ body.ctl{background:#eef0f3!important}
 .sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sug button{border:2px solid #1BA9A8;color:#1BA9A8;background:#fff;border-radius:20px;padding:5px 10px;font-weight:700;font-size:13px}
 .cnt{font-size:12px;color:#888;font-weight:700;text-align:right}
+/* ===== Word spotting y modelación ===== */
+.spotp{display:grid;grid-template-columns:520px 1fr;gap:34px;width:1000px;height:340px;align-items:start}
+.vph{height:292px;border-radius:18px;background:#253746;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.vph b{font-size:64px;line-height:1}.vph strong{font-size:28px;font-weight:900}.vph span{font-weight:700;opacity:.8;font-size:15px}
+.sw{display:flex;align-items:center;gap:10px;height:46px;font-weight:800;color:#253746;font-size:18px}
+.sw span{width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw em{flex:1;height:26px;background:#f1f2f4;border-radius:13px;overflow:hidden}
+.sw em i{display:block;height:100%;border-radius:13px;background:#1BA9A8;transition:width .6s}
+.sw b{width:40px;text-align:right;font-weight:900}
+.sw.ok em i{background:#2f8a52}.sw.no em i{background:#B3124B}.sw.no span{text-decoration:line-through;color:#B3124B}
+.sw .mk{width:28px;font-size:20px;text-align:center}
+.spotg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px}
+.spotg button{border:3px solid #e3e3e3;background:#fff;color:#253746;font-weight:800;font-size:16px;border-radius:16px;padding:14px 8px;min-height:64px}
+.spotg button[aria-pressed=true]{border-color:#1BA9A8;background:#1BA9A815;color:#147f7e}
+.spotg button.ok{border-color:#2f8a52;background:#2f8a5215;color:#2f8a52}
+.spotg button.no{border-color:#B3124B;background:#B3124B12;color:#B3124B;text-decoration:line-through}
+.spotg button[disabled]{cursor:default}
+.gbox{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;margin-top:10px}
+.gbox div{border:2px dashed #ccc;border-radius:12px;padding:6px 8px;min-height:62px;font-weight:800;color:#253746;font-size:14px;line-height:1.2}
+.gbox div small{display:block;font-size:10px;letter-spacing:1px;color:#888;font-weight:800;margin-bottom:3px}
+.gbox div.f{border-style:solid;border-color:#1BA9A8}
+.gbox .gs small{color:#B3124B}.gbox .gv small{color:#1BA9A8}.gbox .gc small{color:#E8761E}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-weight:700;font-size:14px;background:#f6f7f9;border-left:5px solid #ccc}
+.fb.ok{background:#2f8a5212;border-color:#2f8a52}.fb.no{background:#B3124B10;border-color:#B3124B}
+.fb p{margin:0}.fb .otext{font-size:18px;margin-bottom:6px}
+.cbtn{margin-top:10px}
 </style></head>
 <body>
 
@@ -174,13 +200,14 @@ body.ctl{background:#eef0f3!important}
 <div class="card"><div class="sec"><div class="kick">En vivo</div><h2>Momento abierto</h2>
 <div class="big2"><div><b id="c-con">0</b>conectados</div><div><b id="c-resp">0</b>respuestas (momento)</div><div><b id="c-all">0</b>total</div></div>
 <p class="mut" style="margin-top:8px">Al elegir un momento con pregunta, se abre en todos los celulares. Los separadores muestran "Mira la transmisión".</p>
+<div id="c-spot" class="hidden" style="margin-top:12px;padding:12px;border-radius:14px;background:#1BA9A812;border:2px solid #1BA9A8"><b>🎧 Word spotting</b> <span class="mut" id="c-spotst"></span><div class="drow"><button type="button" class="sbtn pri" id="c-rev-btn">👀 Revelar</button></div></div>
 <div class="mlist" id="c-list"></div></div></div>
 <div style="display:grid;gap:20px;align-content:start">
 <div class="card"><div class="sec"><div class="kick">Filtro</div><h2>Por revisar <span id="c-nrev" style="color:#B3124B"></span></h2>
 <p class="mut">Nada de esto sale en pantalla hasta que lo apruebes.</p><div id="c-rev"></div></div></div>
 <div class="card"><div class="sec"><div class="kick">Al final</div><h2>Resumen y borrado</h2>
 <div class="drow"><button type="button" class="sbtn pri" id="c-dl">⬇ Descargar resumen</button><button type="button" class="sbtn" id="c-del">🗑 Borrar respuestas</button></div>
-<p class="mut" style="margin-top:8px">Descarga primero. Borrar elimina todas las respuestas y conexiones y deja los celulares en la parte de estudio.</p>
+<p class="mut" style="margin-top:8px">Descarga primero. Borrar elimina todas las respuestas, toques y conexiones y deja los celulares en la parte de estudio.</p>
 <p class="mut" style="margin-top:8px"><a id="c-pres" target="_blank">Abrir vista presentadora ↗</a></p></div></div>
 </div></div></div>
 
@@ -233,23 +260,73 @@ import { firebaseConfig } from "./firebase-config.js";
 import { checkText, normKey } from "./filtro.js";
 
 const db = getFirestore(initializeApp(firebaseConfig));
-const RESP = collection(db, "respuestas"), CONN = collection(db, "conectados"), EST = doc(db, "estado", "actual");
+const RESP = collection(db, "respuestas"), TOQ = collection(db, "toques"), CONN = collection(db, "conectados"), EST = doc(db, "estado", "actual");
 
 const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const TREES=["<svg width=\"58\" height=\"58\" viewBox=\"0 0 60 60\" overflow=\"visible\"><polygon points=\"30,8 12,32 20,32 6,52 54,52 40,32 48,32\" fill=\"#3d6b4f\"/><rect x=\"26\" y=\"52\" width=\"8\" height=\"7\" fill=\"#7a4a24\"/><path d=\"M21 28 l7 3 M39 28 l-7 3\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"34\" r=\"2\" fill=\"#fff\"/><circle cx=\"35\" cy=\"34\" r=\"2\" fill=\"#fff\"/><path d=\"M23 45 q7 -6 14 0\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M50 14 l4 -4 M52 20 l6 -1\" stroke=\"#B3124B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>", "<svg width=\"58\" height=\"58\" viewBox=\"0 0 60 60\" overflow=\"visible\"><polygon points=\"30,8 12,32 20,32 6,52 54,52 40,32 48,32\" fill=\"#2f8a52\"/><rect x=\"26\" y=\"52\" width=\"8\" height=\"7\" fill=\"#7a4a24\"/><path d=\"M22 32 h6 M32 32 h6\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 44 q6 -3 12 0\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "<svg width=\"58\" height=\"58\" viewBox=\"0 0 60 60\" overflow=\"visible\"><polygon points=\"30,8 12,32 20,32 6,52 54,52 40,32 48,32\" fill=\"#178a45\"/><rect x=\"26\" y=\"52\" width=\"8\" height=\"7\" fill=\"#7a4a24\"/><circle cx=\"25\" cy=\"33\" r=\"2\" fill=\"#fff\"/><circle cx=\"35\" cy=\"33\" r=\"2\" fill=\"#fff\"/><path d=\"M24 43 h12\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"30\" cy=\"20\" r=\"2.3\" fill=\"#FFC72C\"/></svg>", "<svg width=\"58\" height=\"58\" viewBox=\"0 0 60 60\" overflow=\"visible\"><polygon points=\"30,8 12,32 20,32 6,52 54,52 40,32 48,32\" fill=\"#0B9A48\"/><rect x=\"26\" y=\"52\" width=\"8\" height=\"7\" fill=\"#7a4a24\"/><path d=\"M23 33 q3 -3 6 0 M32 33 q3 -3 6 0\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 41 q6 5 12 0\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"17\" cy=\"46\" r=\"2.6\" fill=\"#FFC72C\"/><circle cx=\"43\" cy=\"46\" r=\"2.6\" fill=\"#B3124B\"/><circle cx=\"30\" cy=\"22\" r=\"2.3\" fill=\"#2E6FD8\"/></svg>", "<svg width=\"58\" height=\"58\" viewBox=\"0 0 60 60\" overflow=\"visible\"><polygon points=\"30,8 12,32 20,32 6,52 54,52 40,32 48,32\" fill=\"#0BA84C\"/><rect x=\"26\" y=\"52\" width=\"8\" height=\"7\" fill=\"#7a4a24\"/><path d=\"M22 12 Q30 -2 40 10 L36 14Z\" fill=\"#B3124B\"/><circle cx=\"41\" cy=\"9\" r=\"3.5\" fill=\"#fff\"/><rect x=\"20\" y=\"11\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#fff\"/><path d=\"M23 33 q3 -4 6 0 M32 33 q3 -4 6 0\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M23 39 q7 9 14 0Z\" fill=\"#fff\"/><circle cx=\"16\" cy=\"46\" r=\"2.8\" fill=\"#FFC72C\"/><circle cx=\"44\" cy=\"46\" r=\"2.8\" fill=\"#B3124B\"/><circle cx=\"18\" cy=\"31\" r=\"2.5\" fill=\"#B3124B\"/><circle cx=\"43\" cy=\"30\" r=\"2.5\" fill=\"#FFC72C\"/><circle cx=\"30\" cy=\"48\" r=\"2.5\" fill=\"#2E6FD8\"/><path d=\"M6 10 l1.5 3 3 .5 -2.2 2 .6 3 -2.9 -1.5 -2.9 1.5 .6 -3 -2.2 -2 3 -.5Z\" fill=\"#FFC72C\" transform=\"translate(2 0)\"/><path d=\"M53 22 l1.2 2.4 2.6 .4 -1.9 1.8 .5 2.6 -2.4 -1.3 -2.4 1.3 .5 -2.6 -1.9 -1.8 2.6 -.4Z\" fill=\"#FFC72C\"/><path d=\"M2 40 q3 -6 6 0Z\" fill=\"#FFC72C\"/><rect x=\"44\" y=\"53\" width=\"9\" height=\"7\" fill=\"#B3124B\"/><path d=\"M48.5 53 v7 M44 56 h9\" stroke=\"#FFC72C\" stroke-width=\"1.5\"/></svg>"];
 const COLORS=["#1BA9A8","#1F3FA6","#F5C518","#E8761E","#B3124B"];
 const LANGS={en:{name:"English",short:"EN",tts:"en-US"},fr:{name:"Français",short:"FR",tts:"fr-FR"}};
-/* Escala de la maqueta aprobada */
+/* Escala 1 a 5: slangs de Nessa (1 = Grinch, Christmas hater · 5 = Jingle Bells, Christmas lover) */
 const LEVELS=[
-  {es:"Christmas hater",en:"I'm a total hater",fr:"Je déteste Noël"},
-  {es:"Poco fan",en:"I'm not really a fan",fr:"Je ne suis pas très fan"},
-  {es:"Más o menos",en:"It's okay",fr:"C'est pas mal"},
-  {es:"Me gusta mucho",en:"I like it a lot",fr:"J'aime beaucoup"},
-  {es:"Christmas lover",en:"I love it!",fr:"J'adore !"}
+  {nm:"Grinch · Christmas hater",es:"¡Qué pereza! / No lo soporto.",en:"Bah, humbug! / I can't stand it.",fr:"Ça me saoule. / Je ne supporte pas ça."},
+  {nm:"",es:"No es lo mío. / No me llama la atención.",en:"It's not my cup of tea.",fr:"Ce n'est pas trop mon truc."},
+  {nm:"",es:"Más o menos. / Ni fu ni fa.",en:"It's alright. / Meh.",fr:"Bof. / Comme ci, comme ça."},
+  {nm:"",es:"Me gusta bastante. / Está chévere.",en:"I'm really into it. / It's pretty cool.",fr:"J'aime bien. / C'est sympa."},
+  {nm:"Jingle Bells · Christmas lover",es:"¡Me fascina! / ¡Está buenísimo!",en:"I'm obsessed with Christmas! / It's my jam!",fr:"Je kiffe Noël ! / C'est top !"}
 ];
+const lvl=i=>(i+1)+(LEVELS[i].nm?" · "+LEVELS[i].nm:"");
 const LOCALIDADES=["Usaquén","Chapinero","Santa Fe","San Cristóbal","Usme","Tunjuelito","Bosa","Kennedy","Fontibón","Engativá","Suba","Barrios Unidos","Teusaquillo","Los Mártires","Antonio Nariño","Puente Aranda","La Candelaria","Rafael Uribe Uribe","Ciudad Bolívar","Sumapaz"];
-const VTAG=["🎬 VIDEO 1","🎬 VIDEO 2","🎬 VIDEO 3"];
+const VTAG=["🎬 VIDEO 1 · Uruguay","🎬 VIDEO 2 · Canadá","🎬 VIDEO 3 · Francia","🎬 VIDEO 4 · Alemania"];
+/* ---------- Videos en vivo (contenido de Nessa): word spotting + modelación ---------- */
+const EN_S=["I","You","She","He","We","They"],FR_S=["Je","Tu","Il","Elle","Nous","Ils"];
+const S3={like:"likes",love:"loves",celebrate:"celebrates",eat:"eats",want:"wants",miss:"misses"};
+const FRC={aimer:{Je:"aime",Tu:"aimes",Il:"aime",Elle:"aime",Nous:"aimons",Ils:"aiment"},adorer:{Je:"adore",Tu:"adores",Il:"adore",Elle:"adore",Nous:"adorons",Ils:"adorent"}};
+const enV=(lems)=>lems.flatMap(l=>[{f:l,lem:l},{f:S3[l],lem:l}]).concat([{f:"don't like",lem:"like",neg:1},{f:"doesn't like",lem:"like",neg:1}]);
+const LV=[
+  {place:"Uruguay",flag:"🇺🇾",l:"en",spot:["celebrate","family","snowman","to join in community","desserts","Christmas"],x:2,
+   verbs:enV(["like","love","celebrate"]),
+   comps:[{c:"to celebrate Christmas at home",v:["like","love"]},{c:"Christmas",v:["like","love","celebrate"]},{c:"desserts like natilla",v:["like","love"]},{c:"to join in community in December",v:["like","love"]},{c:"Christmas with my family",v:["like","love","celebrate"]}]},
+  {place:"Canadá",flag:"🇨🇦",l:"en",spot:["holidays","beach","spirit","amazing food","snow","landscape"],x:1,
+   verbs:enV(["love","eat","want"]),
+   comps:[{c:"the holidays",v:["love","like"]},{c:"amazing food in December",v:["eat","love","like"]},{c:"to see the snow one day",v:["want","love","like"]},{c:"the holiday spirit",v:["love","like"]},{c:"the landscape in the mountains",v:["love","like"]}]},
+  {place:"Francia",flag:"🇫🇷",l:"fr",spot:["les traditions de Noël","le Père Noël","les feux d'artifice","un long dîner","le sapin","les cadeaux"],x:2,
+   verbs:[{f:"aime",lem:"aimer"},{f:"aimes",lem:"aimer"},{f:"aimons",lem:"aimer"},{f:"aiment",lem:"aimer"},{f:"adore",lem:"adorer"},{f:"adorent",lem:"adorer"},{f:"n'aime pas",lem:"aimer",neg:1},{f:"ne aime pas",lem:"aimer",neg:1,bad:"eli"},{f:"aime pas",lem:"aimer",neg:1,bad:"pas"}],
+   comps:[{c:"les traditions de Noël"},{c:"le Père Noël"},{c:"le sapin"},{c:"les cadeaux"},{c:"le réveillon"}]},
+  {place:"Alemania",flag:"🇩🇪",l:"en",spot:["very traditional","summer time","miss the food and dancing","little huts","families come together","winter time"],x:1,
+   verbs:enV(["like","love","miss"]),
+   comps:[{c:"very traditional music and songs",v:["like","love","miss"]},{c:"getting gifts on the 24th",v:["miss","love","like"]},{c:"when families come together",v:["love","like","miss"]},{c:"the little huts",v:["like","love","miss"]},{c:"winter time",v:["like","love","miss"]}]}
+];
+LV.forEach(v=>v.subj=v.l==="fr"?FR_S:EN_S);
+const isVow=w=>/^[aeiouéèêh]/i.test(w);
+/* Forma esperada del verbo para ese sujeto */
+function expForm(v,S,lem,neg){
+  if(v.l==="en"){const t3=S==="She"||S==="He";return neg?(t3?"doesn't ":"don't ")+lem:(t3?S3[lem]:lem);}
+  const f=FRC[lem][S];return neg?"n'"+f+" pas":f;
+}
+const frSub=(S,vf)=>S==="Je"&&isVow(vf)?"J'"+vf:S+" "+vf;
+function buildText(v,S,V,C){return (v.l==="fr"?frSub(S,V.f):S+" "+V.f)+" "+C.c+".";}
+/* Reglas deterministas: devuelve {ok,msg} con un consejo corto en español */
+function checkBuild(v,si,vi,ci){
+  if(si==null||vi==null||ci==null)return {ok:false,msg:"Elige un sujeto, un verbo y un complemento."};
+  const S=v.subj[si],V=v.verbs[vi],C=v.comps[ci],exp=expForm(v,S,V.lem,V.neg),good=v.l==="fr"?frSub(S,exp):S+" "+exp;
+  if(V.bad==="eli")return {ok:false,msg:"Delante de vocal, «ne» pierde la e: se escribe n' → «"+good+"»."};
+  if(V.bad==="pas")return {ok:false,msg:"La negación en francés tiene dos partes: ne … pas → «"+good+"»."};
+  if(V.f!==exp){
+    if(v.l==="fr")return {ok:false,msg:"El verbo cambia según el sujeto. Con «"+S+"» se dice «"+good+"»."};
+    const t3=S==="She"||S==="He";
+    if(V.neg)return {ok:false,msg:t3?"Con "+S+" la negación es doesn't: «"+good+"».":"Con "+S+" la negación es don't: «"+good+"»."};
+    return {ok:false,msg:t3?"Con "+S+" (una sola persona: ella / él) el verbo lleva -s: «"+good+"», no «"+S+" "+V.f+"».":"Con "+S+" el verbo va sin -s: «"+good+"», no «"+S+" "+V.f+"». La -s es solo para he / she."};
+  }
+  if(C.v&&!C.v.includes(V.lem))return {ok:false,msg:"«"+V.f+"» no combina bien con «"+C.c+"». Prueba con: "+C.v.map(l=>expForm(v,S,l,0)).join(", ")+"."};
+  let msg="¡Correcto! Sujeto y verbo concuerdan.";
+  if(v.l==="fr"&&S==="Je"&&isVow(V.f))msg+=" 💡 Je + "+V.f+" = J'"+V.f+": delante de vocal, je se vuelve j'.";
+  if(v.l==="fr"&&V.neg)msg+=" 💡 Bien: ne … pas rodea al verbo.";
+  return {ok:true,msg};
+}
+
+const vs=(n)=>({kind:"spot",tag:"🎧 "+VTAG[n].slice(3)+" · Word spotting",en:"Tap the words you hear in the video",fr:"Touche les mots que tu entends dans la vidéo",es:"Toca las palabras que escuches en el video. ¡Una no aparece!",video:n});
+const vb=(n)=>({kind:"build",tag:"🧩 "+VTAG[n].slice(3)+" · Modelación",en:"Build a sentence: Subject + Verb + Complement",fr:"Construis une phrase : Sujet + Verbe + Complément",es:"Arma tu frase: Sujeto + Verbo + Complemento",video:n});
 const vq=(n)=>({kind:"thermo",tag:VTAG[n]+" · Termómetro",en:"Did you like the video?",fr:"Tu as aimé la vidéo ?",es:"¿Qué tal este video?",video:n});
 const vw=(n)=>({kind:"wall",tag:"💬 "+VTAG[n].slice(3)+" · Your sentence · Ta phrase",en:"Write a short sentence with a word from the video",fr:"Écris une phrase courte avec un mot de la vidéo",es:"Una frase corta con una palabra del video",video:n,max:80});
 /* Orden del webinar. Las id deben coincidir con firestore.rules */
@@ -261,9 +338,10 @@ const MOMENTS=[
   {id:"1b",kind:"scale",tag:"🎄 MOMENTO 1 · From Christmas hater to Christmas lover",en:"I love Christmas food and sweets",fr:"J'adore les plats et les douceurs de Noël",es:"Me encantan las comidas y dulces navideños"},
   {id:"1c",kind:"scale",tag:"🎄 MOMENTO 1 · From Christmas hater to Christmas lover",en:"I like Christmas music",fr:"J'aime la musique de Noël",es:"Me gusta la música navideña"},
   {id:"s2",kind:"sep",big:"02",title:"Christmas around the world: los videos",sub:"Momento 2"},
-  {id:"2a",...vq(0)},{id:"fa",...vw(0)},
-  {id:"2b",...vq(1)},{id:"fb",...vw(1)},
-  {id:"2c",...vq(2)},{id:"fc",...vw(2)},
+  {id:"wa",...vs(0)},{id:"2a",...vq(0)},{id:"fa",...vb(0)},
+  {id:"wb",...vs(1)},{id:"2b",...vq(1)},{id:"fb",...vb(1)},
+  {id:"wc",...vs(2)},{id:"2c",...vq(2)},{id:"fc",...vb(2)},
+  {id:"wd",...vs(3)},{id:"2d",...vq(3)},{id:"fd",...vb(3)},
   {id:"s3",kind:"sep",big:"03",title:"My favourite celebration · Ma fête préférée",sub:"Momento 3"},
   {id:"3",kind:"cloud",tag:"✨ MOMENTO 3 · My favourite celebration",en:"What is your favourite celebration? One word or a short phrase",fr:"Quelle est ta fête préférée ? Un mot ou une phrase courte",es:"Tu celebración favorita: una palabra o frase corta",max:40},
   {id:"fin",kind:"fin",big:"🎁",title:"Thank you! Merci ! ¡Gracias!",sub:"Sigue practicando en tu celular: vocabulario, escuchar y Mis frases"}
@@ -292,8 +370,11 @@ const VIDEOS=[
     {w:"Joyeux Noël",es:"Feliz Navidad",phrase:true,ex:"Joyeux Noël à tous !",exEs:"¡Feliz Navidad a todos!"}]}
 ];
 const params=new URLSearchParams(location.search), MODE=params.get("modo");
-const setMoment=(id,ronda)=>setDoc(EST,{momento:id,ronda:ronda||curRonda||1,t:serverTimestamp()});
-let curRonda=1;
+const setMoment=(id,ronda,rev)=>setDoc(EST,rev?{momento:id,ronda:ronda||curRonda||1,rev:true,t:serverTimestamp()}:{momento:id,ronda:ronda||curRonda||1,t:serverTimestamp()});
+let curRonda=1,curRev=false;
+/* toques del word spotting: un documento por celular y momento */
+function tallySpot(docs){const o={};docs.forEach(d=>{const r=d.data();if(!MBY[r.m]||!Array.isArray(r.w))return;const a=o[r.m]||(o[r.m]={n:0,c:[0,0,0,0,0,0]});a.n++;r.w.forEach(i=>{if(i>=0&&i<6)a.c[i]++;});});return o;}
+const spotOf=(sp,id)=>sp[id]||{n:0,c:[0,0,0,0,0,0]};
 
 /* ---------- cálculo compartido (presentador y control) ---------- */
 function tally(docs){
@@ -324,7 +405,7 @@ const liveCount=snap=>{const lim=Date.now()-75000;let n=0;snap.forEach(d=>{const
 if(MODE==="presentador"){
   document.body.classList.add("pres");
   $("#pres").classList.remove("hidden");
-  let cur=MOMENTS[0],by=tally([]),total=0,firstTotal=null,connSnap=null;
+  let cur=MOMENTS[0],by=tally([]),sp={},total=0,firstTotal=null,connSnap=null;
   window.__stats={renders:0};
   function frame(){
     const m=cur,q=isQ(m);
@@ -334,10 +415,11 @@ if(MODE==="presentador"){
     const i=MOMENTS.indexOf(m);$("#p-pos").textContent=(i+1)+" / "+MOMENTS.length;
     const B=$("#p-body");B.dataset.kind=m.kind;B.innerHTML="";
     if(m.kind==="sep"||m.kind==="fin")B.innerHTML=`<div class="sep"><div class="big${m.kind==="fin"?"":" t"}">${esc(m.big)}</div><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>`;
-    if(m.kind==="scale"){B.innerHTML=`<div class="bars" style="width:1040px">${LEVELS.map((L,i)=>`<div class="b"><div class="bar" style="height:0%;background:${COLORS[i]}">0</div><div class="e">${TREES[i]}</div><div class="n">${i+1} · ${esc(L.es)}<i>${esc(L.en)}</i><u>${esc(L.fr)}</u></div></div>`).join("")}</div>`;}
-    if(m.kind==="thermo"){B.innerHTML=`<div class="thermo"><div class="tube"><i style="height:0%"></i></div><div class="tlab">${LEVELS.map((L,i)=>`<div>${TREES[i].replace('width="58" height="58"','width="34" height="34"')}<span>${i+1} · ${esc(L.es)}<i> · ${esc(L.en)} · ${esc(L.fr)}</i></span></div>`).join("")}</div><div><div class="tavg"><small>PROMEDIO · AVERAGE · MOYENNE</small><span>–</span></div><div class="mini">${COLORS.map(c=>`<div style="background:${c};height:0">0</div>`).join("")}</div></div></div>`;}
+    if(m.kind==="scale"){B.innerHTML=`<div class="bars" style="width:1040px">${LEVELS.map((L,i)=>`<div class="b"><div class="bar" style="height:0%;background:${COLORS[i]}">0</div><div class="e">${TREES[i]}</div><div class="n">${esc(lvl(i))}<i>🇨🇴 ${esc(L.es)}</i><i>${esc(L.en)}</i><u>${esc(L.fr)}</u></div></div>`).join("")}</div>`;}
+    if(m.kind==="thermo"){B.innerHTML=`<div class="thermo"><div class="tube"><i style="height:0%"></i></div><div class="tlab">${LEVELS.map((L,i)=>`<div>${TREES[i].replace('width="58" height="58"','width="34" height="34"')}<span>${esc(lvl(i))} · ${esc(L.es)}<i> · ${esc(L.en)} · ${esc(L.fr)}</i></span></div>`).join("")}</div><div><div class="tavg"><small>PROMEDIO · AVERAGE · MOYENNE</small><span>–</span></div><div class="mini">${COLORS.map(c=>`<div style="background:${c};height:0">0</div>`).join("")}</div></div></div>`;}
     if(m.kind==="loc"){B.innerHTML=`<div class="loc"><div class="c1"></div><div class="c2"></div><div class="cols"><h3>🏫 COLEGIOS</h3><div class="cl"></div></div></div>`;}
-    if(m.kind==="wall")B.innerHTML=`<div class="wall"></div>`;
+    if(m.kind==="wall"||m.kind==="build")B.innerHTML=`<div class="wall"></div>`;
+    if(m.kind==="spot"){const v=LV[m.video];B.innerHTML=`<div class="spotp"><div class="vph"><b>${v.flag}</b><strong>Video ${m.video+1} · ${esc(v.place)}</strong><span>▶ Reproduce el video aquí</span></div><div class="sws">${v.spot.map((w,i)=>`<div class="sw"><span class="mk"></span><span lang="${v.l}">${esc(w)}</span><em><i style="width:0%"></i></em><b>0</b></div>`).join("")}</div></div>`;}
     if(m.kind==="cloud")B.innerHTML=`<div class="cloud"></div>`;
     data();
   }
@@ -356,18 +438,22 @@ if(MODE==="presentador"){
       const row=r=>`<div class="hb"><span>${esc(r.n)}</span><em><i style="width:${r.v/max*100}%;background:${COLORS[r.i%5]}"></i></em><b>${r.v}</b></div>`;
       $(".c1",B).innerHTML=rows.slice(0,10).map(row).join("");$(".c2",B).innerHTML=rows.slice(10).map(row).join("");
       const cs=colegios(b).slice(0,9);$(".cl",B).innerHTML=cs.length?cs.map(c=>`<div class="colg"><span>${esc(c.name)}</span><b>${c.n}</b></div>`).join(""):'<p class="wempty" style="font-size:15px">Aún sin colegios</p>';}
-    if(m.kind==="wall"){const t=b.txt.slice().sort((a,c)=>c.t-a.t).slice(0,15);
+    if(m.kind==="spot"){const v=LV[m.video],a=spotOf(sp,m.id),max=Math.max(1,...a.c);$("#p-total").textContent=a.n;
+      $$(".sw",B).forEach((x,i)=>{const ok=i!==v.x;x.classList.toggle("ok",curRev&&ok);x.classList.toggle("no",curRev&&!ok);$(".mk",x).textContent=curRev?(ok?"✅":"❌"):"";
+        $("em i",x).style.width=(a.c[i]/max*100)+"%";$("b",x).textContent=a.c[i];});}
+    if(m.kind==="wall"||m.kind==="build"){const t=b.txt.slice().sort((a,c)=>c.t-a.t).slice(0,15);
       $(".wall",B).innerHTML=t.length?t.map(x=>`<div>${esc(x.txt)}</div>`).join(""):'<p class="wempty">Las frases aparecen aquí…</p>';}
     if(m.kind==="cloud"){const w=words(b).slice(0,40),max=Math.max(1,...w.map(x=>x.n));
       $(".cloud",B).innerHTML=w.length?w.map((x,i)=>`<span style="font-size:${Math.round(18+46*Math.sqrt(x.n/max))}px;color:${COLORS[(i*3)%5]}">${esc(x.w)}</span>`).join(""):'<p class="wempty">Las palabras aparecen aquí…</p>';}
   }
-  onSnapshot(EST,s=>{const d=s.data();if(d){curRonda=d.ronda||1;}const m=MBY[d&&d.momento]||MOMENTS[0];if(m!==cur){cur=m;frame();}},e=>console.error(e));
+  onSnapshot(EST,s=>{const d=s.data();if(d){curRonda=d.ronda||1;}const rv=!!(d&&d.rev);const m=MBY[d&&d.momento]||MOMENTS[0];if(m!==cur){cur=m;curRev=rv;frame();}else if(rv!==curRev){curRev=rv;data();}},e=>console.error(e));
+  onSnapshot(TOQ,snap=>{sp=tallySpot(snap.docs);window.__stats.spot=sp;data();},e=>console.error(e));
   onSnapshot(RESP,snap=>{by=tally(snap.docs);total=Object.values(by).reduce((a,b)=>a+b.n,0);
     if(firstTotal===null)firstTotal=total;else[100,500].forEach(g=>{if(firstTotal<g&&total>=g&&!window["__g"+g]){window["__g"+g]=1;confetti(g);}});
     window.__stats.total=total;window.__stats.last=Date.now();data();},e=>{$("#p-total").textContent="⚠";console.error(e);});
   onSnapshot(CONN,s=>{connSnap=s;$("#p-con").textContent=liveCount(s);window.__stats.con=liveCount(s);});
   setInterval(()=>{if(connSnap){$("#p-con").textContent=liveCount(connSnap);window.__stats.con=liveCount(connSnap);}},5000);
-  const go=d=>{const i=MOMENTS.indexOf(cur),n=MOMENTS[Math.max(0,Math.min(MOMENTS.length-1,i+d))];if(n!==cur){cur=n;frame();setMoment(n.id).catch(e=>console.error(e));}};
+  const go=d=>{const i=MOMENTS.indexOf(cur),n=MOMENTS[Math.max(0,Math.min(MOMENTS.length-1,i+d))];if(n!==cur){cur=n;curRev=false;frame();setMoment(n.id).catch(e=>console.error(e));}};
   $("#p-prev").onclick=()=>go(-1);$("#p-next").onclick=()=>go(1);
   document.addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(1);}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(-1);}});
   frame();
@@ -390,14 +476,16 @@ if(MODE==="presentador"){
 /* ===================== PANEL DE CONTROL ===================== */
 else if(MODE==="control"){
   document.body.classList.add("ctl");$("#ctl").classList.remove("hidden");
-  let cur=null,by=tally([]),docs=[],connSnap=null;
+  let cur=null,by=tally([]),docs=[],connSnap=null,sp={};
   const u=new URL(location.href);u.searchParams.set("modo","presentador");$("#c-pres").href=u.href;
   const list=$("#c-list");
   list.innerHTML=MOMENTS.map((m,i)=>`<button type="button" data-id="${m.id}" class="${isQ(m)?"q":""}">${i+1}. ${esc(isQ(m)?m.tag.replace(/^\S+\s/,"")+" — "+m.es:m.title)}</button>`).join("");
   list.onclick=e=>{const b=e.target.closest("button");if(b)setMoment(b.dataset.id).catch(err=>alert("No se pudo cambiar: "+err.message));};
   function draw(){
     $$("button",list).forEach(b=>b.classList.toggle("on",b.dataset.id===(cur&&cur.id)));
-    const b=cur&&by[cur.id];$("#c-resp").textContent=b&&isQ(cur)?b.n:0;
+    const b=cur&&by[cur.id];$("#c-resp").textContent=cur&&cur.kind==="spot"?spotOf(sp,cur.id).n:(b&&isQ(cur)?b.n:0);
+    const isSpot=!!(cur&&cur.kind==="spot");$("#c-spot").classList.toggle("hidden",!isSpot);
+    if(isSpot){const v=LV[cur.video];$("#c-spotst").textContent=curRev?"· Revelado (distractor: "+v.spot[v.x]+")":"· Oculto. Distractor: "+v.spot[v.x];$("#c-rev-btn").textContent=curRev?"🙈 Ocultar respuestas":"👀 Revelar";}
     $("#c-all").textContent=Object.values(by).reduce((a,x)=>a+x.n,0);
     const rev=[];MOMENTS.forEach(m=>by[m.id].rev.forEach(r=>rev.push({...r,m})));
     $("#c-nrev").textContent=rev.length?"("+rev.length+")":"";
@@ -405,7 +493,9 @@ else if(MODE==="control"){
   }
   $("#c-rev").onclick=e=>{const a=e.target.closest("[data-ok],[data-no]");if(!a)return;a.disabled=true;
     updateDoc(doc(db,"respuestas",a.dataset.ok||a.dataset.no),{estado:a.dataset.ok?"ok":"descartado"}).catch(err=>{a.disabled=false;alert("No se pudo: "+err.message);});};
-  onSnapshot(EST,s=>{const d=s.data();curRonda=(d&&d.ronda)||1;cur=MBY[d&&d.momento]||null;draw();});
+  onSnapshot(EST,s=>{const d=s.data();curRonda=(d&&d.ronda)||1;curRev=!!(d&&d.rev);cur=MBY[d&&d.momento]||null;draw();});
+  onSnapshot(TOQ,s=>{sp=tallySpot(s.docs);draw();});
+  $("#c-rev-btn").onclick=()=>{if(!cur||cur.kind!=="spot")return;setMoment(cur.id,curRonda,!curRev).catch(err=>alert("No se pudo revelar: "+err.message));};
   onSnapshot(RESP,s=>{docs=s.docs;by=tally(docs);draw();});
   onSnapshot(CONN,s=>{connSnap=s;$("#c-con").textContent=liveCount(s);});
   setInterval(()=>{if(connSnap)$("#c-con").textContent=liveCount(connSnap);},5000);
@@ -413,8 +503,9 @@ else if(MODE==="control"){
     const L=["RESUMEN · Christmas around the world · Webinar PDB SED 2026","Descargado: "+new Date().toLocaleString("es-CO"),"Total de respuestas: "+Object.values(by).reduce((a,x)=>a+x.n,0),""];
     MOMENTS.filter(isQ).forEach(m=>{const b=by[m.id];L.push("== "+m.id+" · "+m.es+" ("+b.n+" respuestas)");
       if(m.kind==="loc"){LOCALIDADES.forEach((n,i)=>{if(b.loc[i])L.push("  "+n+": "+b.loc[i]);});L.push("  Colegios:");colegios(b).forEach(c=>L.push("    "+c.name+": "+c.n));}
-      if(m.kind==="scale"||m.kind==="thermo"){LEVELS.forEach((l,i)=>L.push("  "+(i+1)+" · "+l.es+": "+b.c[i]));L.push("  Promedio: "+fmt(avg(b)));}
-      if(m.kind==="wall")b.txt.forEach(x=>L.push("  - "+x.txt));
+      if(m.kind==="spot"){const v=LV[m.video],a=spotOf(sp,m.id);L[L.length-1]="== "+m.id+" · Word spotting video "+(m.video+1)+" ("+a.n+" celulares)";v.spot.forEach((w,i)=>L.push("  "+(i===v.x?"[distractor] ":"")+w+": "+a.c[i]));}
+      if(m.kind==="scale"||m.kind==="thermo"){LEVELS.forEach((l,i)=>L.push("  "+lvl(i)+" · "+l.es+": "+b.c[i]));L.push("  Promedio: "+fmt(avg(b)));}
+      if(m.kind==="wall"||m.kind==="build")b.txt.forEach(x=>L.push("  - "+x.txt));
       if(m.kind==="cloud")words(b).forEach(x=>L.push("  "+x.w+": "+x.n));
       if(b.rev.length)L.push("  (sin revisar: "+b.rev.length+")");L.push("");});
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\n")],{type:"text/plain;charset=utf-8"}));
@@ -422,7 +513,7 @@ else if(MODE==="control"){
   $("#c-del").onclick=async()=>{
     if(prompt('Esto borra TODAS las respuestas. ¿Ya descargaste el resumen? Escribe BORRAR para confirmar.')!=="BORRAR")return;
     const btn=$("#c-del");btn.disabled=true;btn.textContent="Borrando…";
-    try{for(const C of [RESP,CONN]){const all=(await getDocs(C)).docs;for(let i=0;i<all.length;i+=400){const w=writeBatch(db);all.slice(i,i+400).forEach(d=>w.delete(d.ref));await w.commit();}}
+    try{for(const C of [RESP,CONN,TOQ]){const all=(await getDocs(C)).docs;for(let i=0;i<all.length;i+=400){const w=writeBatch(db);all.slice(i,i+400).forEach(d=>w.delete(d.ref));await w.commit();}}
       await setMoment("fin",curRonda+1);alert("Listo: respuestas borradas.");}
     catch(e){alert("No se pudo borrar todo: "+e.message);}
     btn.disabled=false;btn.textContent="🗑 Borrar respuestas";};
@@ -468,7 +559,7 @@ const WAIT=`<div class="card"><div class="wait"><span class="em" aria-hidden="tr
 function head(m){return `<div class="hd"><small>${esc(m.tag.replace(/^\S+\s/,""))}</small><p>${esc(m.en)}</p><p style="font-size:17px;margin-top:8px;opacity:.95">${esc(m.fr)}</p><small style="margin-top:8px">🇨🇴 ${esc(m.es)}</small></div>`;}
 function thanks(m,v){
   let t="✅ ¡Respuesta enviada! Mira la pantalla.";
-  if(m.kind==="scale"||m.kind==="thermo"){const L=LEVELS[v-1];return `<div class="done">✅ ¡Voto enviado! Elegiste <b>${v} · ${esc(L.es)}</b><ul class="say"><li><span class="lt">EN</span><span>${esc(L.en)}</span><span class="drow">${spkBtns(L.en,"en")}</span></li><li><span class="lt fr">FR</span><span>${esc(L.fr)}</span><span class="drow">${spkBtns(L.fr,"fr")}</span></li></ul></div>`;}
+  if(m.kind==="scale"||m.kind==="thermo"){const L=LEVELS[v-1];return `<div class="done">✅ ¡Voto enviado! Elegiste <b>${esc(lvl(v-1))} · ${esc(L.es)}</b><ul class="say"><li><span class="lt">EN</span><span>${esc(L.en)}</span><span class="drow">${spkBtns(L.en,"en")}</span></li><li><span class="lt fr">FR</span><span>${esc(L.fr)}</span><span class="drow">${spkBtns(L.fr,"fr")}</span></li></ul></div>`;}
   if(v==="revisar")t="✅ Recibido. La presentadora lo revisa antes de mostrarlo en pantalla.";
   return `<div class="done">${t}</div>`;
 }
@@ -482,13 +573,14 @@ function render(){
   const showStudy=forceStudy||(m&&m.kind==="fin");
   study.classList.toggle("hidden",!showStudy);
   if(!isQ(m)){box.innerHTML=(m&&m.kind==="fin")?`<div class="card"><div class="wait"><span class="em" aria-hidden="true">🎁</span><h2>Thank you! Merci ! ¡Gracias!</h2><p>Aquí abajo sigues practicando: vocabulario, escuchar y Mis frases.</p></div></div>`:(forceStudy?"":WAIT);return;}
+  if(m.kind==="spot")return renderSpot(m);
   const done=mine[keyOf(m.id)];
   box.innerHTML=`<div class="card">${head(m)}<div class="body"></div></div>`;
   const body=$(".body",box);
   if(done!==undefined){body.innerHTML=thanks(m,done);return;}
   const showErr=(err,msg)=>{err.textContent=msg;err.classList.toggle("hidden",false);};
   if(m.kind==="scale"||m.kind==="thermo"){
-    body.innerHTML=`<div class="opts" role="radiogroup" aria-label="${esc(m.es)}">${LEVELS.map((L,i)=>`<button type="button" class="o" role="radio" aria-checked="false" data-n="${i+1}"><span>${TREES[i].replace('width="58" height="58"','width="40" height="40"')}</span><div>${i+1} · ${esc(L.es)}<i>${esc(L.en)} · ${esc(L.fr)}</i></div></button>`).join("")}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
+    body.innerHTML=`<div class="opts" role="radiogroup" aria-label="${esc(m.es)}">${LEVELS.map((L,i)=>`<button type="button" class="o" role="radio" aria-checked="false" data-n="${i+1}"><span>${TREES[i].replace('width="58" height="58"','width="40" height="40"')}</span><div>${esc(lvl(i))}<i>🇨🇴 ${esc(L.es)}</i><i>${esc(L.en)} · ${esc(L.fr)}</i></div></button>`).join("")}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
     let sel=0;const opts=$$(".o",body),btn=$(".btn",body),err=$(".err",body);
     opts.forEach(o=>o.addEventListener("click",()=>{sel=+o.dataset.n;opts.forEach(x=>{const on=x===o;x.classList.toggle("sel",on);x.setAttribute("aria-checked",on);});btn.disabled=false;}));
     btn.onclick=()=>sel&&send(m,{v:sel},btn,err,sel);
@@ -502,6 +594,7 @@ function render(){
       if(c){const r=checkText(c);if(r==="bloqueado")return showErr(err,"Ese nombre no se puede publicar. Revisa cómo lo escribiste.");data.txt=c.slice(0,60);data.estado=r;after=r;}
       send(m,data,btn,err,after);};
   }
+  if(m.kind==="build")return renderBuild(m,body);
   if(m.kind==="wall"||m.kind==="cloud"){
     const v=VIDEOS[m.video];
     const sug=m.kind==="wall"?(v?`<p class="mut" style="margin-top:10px">Ideas de palabras del video:</p><div class="sug">${v.words.map(w=>`<button type="button" lang="${v.l}">${esc(w.w)}</button>`).join("")}</div>`:`<p class="mut" style="margin-top:10px">Usa una palabra que escuchaste en el video.</p>`):"";
@@ -514,7 +607,42 @@ function render(){
       send(m,{txt:t,estado:r},btn,err,r);};
   }
 }
-onSnapshot(EST,s=>{const d=s.data();const r=(d&&d.ronda)||1;const n=MBY[d&&d.momento]||null;if(n!==curM||r!==curRonda){curRonda=r;curM=n;render();}},e=>{console.error(e);box.innerHTML=WAIT;});
+/* ---------- word spotting en el celular ---------- */
+const TKEY="sed-navidad-toques-v1";let taps={};try{taps=JSON.parse(localStorage.getItem(TKEY)||"{}")||{};}catch(e){taps={};}
+function renderSpot(m){
+  const v=LV[m.video],k=keyOf(m.id),sel=new Set(taps[k]||[]);
+  const hit=[...sel].filter(i=>i!==v.x).length,fell=sel.has(v.x);
+  box.innerHTML=`<div class="card">${head(m)}<div class="spotg" role="group" aria-label="Palabras del video" lang="${v.l}">${v.spot.map((w,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.has(i)}"${curRev?" disabled":""} class="${curRev?(i===v.x?"no":"ok"):""}">${curRev?(i===v.x?"❌ ":(sel.has(i)?"✅ ":"")):(sel.has(i)?"✔ ":"")}${esc(w)}</button>`).join("")}</div>
+    ${curRev?`<div class="done">Encontraste <b>${hit} de 5</b> palabras. ${fell?"Tocaste el distractor":"El distractor era"} <b lang="${v.l}">«${esc(v.spot[v.x])}»</b>: esa no estaba en el video.</div>`:`<p class="mut" style="padding:0 18px 14px">Escucha y toca cada palabra que oigas. Puedes desmarcar. Una de las seis <b>no</b> está en el video 😉</p>`}<p class="err hidden"></p></div>`;
+  if(curRev)return;
+  $(".spotg",box).onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i;
+    sel.has(i)?sel.delete(i):sel.add(i);const w=[...sel].sort();taps[k]=w;try{localStorage.setItem(TKEY,JSON.stringify(taps));}catch(_){}
+    renderSpot(m);
+    setDoc(doc(db,"toques",m.id+"_"+SID),{m:m.id,w,t:serverTimestamp()}).catch(err=>{console.error(err);const x=$(".err",box);if(x){x.textContent="No se pudo enviar el toque. Revisa tu conexión.";x.classList.remove("hidden");}});};
+}
+/* ---------- modelación en el celular ---------- */
+function renderBuild(m,body){
+  const v=LV[m.video],st={s:null,v:null,c:null};
+  const chips=(arr,key,lab)=>`<p class="step">${lab}</p><div class="chips" data-g="${key}" role="group" aria-label="${lab}" lang="${v.l}">${arr.map((x,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${esc(x)}</button>`).join("")}</div>`;
+  body.innerHTML=`<div class="sec"><div class="gbox" lang="${v.l}"><div class="gs"><small>SUJETO</small><span>…</span></div><div class="gv"><small>VERBO</small><span>…</span></div><div class="gc"><small>COMPLEMENTO</small><span>…</span></div></div>
+    ${chips(v.subj,"s","1 · Sujeto")}${chips(v.verbs.map(x=>x.f),"v","2 · Verbo")}${chips(v.comps.map(x=>x.c),"c","3 · Complemento")}
+    <div class="fb" aria-live="polite"><p>Toca un sujeto, un verbo y un complemento.</p></div></div><button type="button" class="btn" disabled>¡Enviar al muro! 🎁</button><p class="err hidden"></p>`;
+  const btn=$(".btn",body),err=$(".err",body),fb=$(".fb",body);let res=null,text="";
+  function upd(){
+    $(".gs span",body).textContent=st.s==null?"…":v.subj[st.s];$(".gv span",body).textContent=st.v==null?"…":v.verbs[st.v].f;$(".gc span",body).textContent=st.c==null?"…":v.comps[st.c].c;
+    ["s","v","c"].forEach((g,j)=>$$(".gbox div",body)[j].classList.toggle("f",st[g]!=null));
+    res=checkBuild(v,st.s,st.v,st.c);const full=st.s!=null&&st.v!=null&&st.c!=null;
+    text=full?buildText(v,v.subj[st.s],v.verbs[st.v],v.comps[st.c]):"";
+    fb.className="fb"+(full?(res.ok?" ok":" no"):"");
+    fb.innerHTML=full?`<p class="otext" lang="${v.l}">${esc(text)}</p><p>${res.ok?"✅ ":"✏️ "}${esc(res.msg)}</p>${res.ok?`<div class="drow">${spkBtns(text,v.l)}</div>`:""}`:`<p>${esc(res.msg)}</p>`;
+    btn.disabled=!(full&&res.ok);
+  }
+  $$(".chips",body).forEach(g=>g.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;st[g.dataset.g]=+b.dataset.i;$$(".chip",g).forEach(c=>c.setAttribute("aria-pressed",c===b));upd();});
+  btn.onclick=()=>{if(!res||!res.ok)return;const r=checkText(text);
+    if(r==="bloqueado"){err.textContent="Esa frase no se puede publicar.";err.classList.remove("hidden");return;}
+    send(m,{txt:text.slice(0,80),estado:r},btn,err,r);};
+}
+onSnapshot(EST,s=>{const d=s.data();const r=(d&&d.ronda)||1,rv=!!(d&&d.rev);const n=MBY[d&&d.momento]||null;if(n!==curM||r!==curRonda||rv!==curRev){curRonda=r;curM=n;curRev=rv;render();}},e=>{console.error(e);box.innerHTML=WAIT;});
 render();
 $("#vcards").innerHTML=VIDEOS.map((v,i)=>`<div style="margin-top:16px" id="vc-${v.id}"><div class="kick" style="color:#1BA9A8">Video ${i+1} · ${LANGS[v.l].name} · ${esc(v.place)}</div><div class="tiles" role="group" aria-label="Palabras del video ${i+1}"></div><div class="detail" aria-live="polite"></div></div>`).join("");
 VIDEOS.forEach(v=>{
