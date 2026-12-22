@@ -129,6 +129,10 @@ label{font-weight:700;font-size:14px;display:block;margin-top:10px}
 .rub .rt .le,.rub .rt .lf{display:inline;font-size:17px}.rub .rt .lvn{display:inline;font-size:12px;margin-right:4px}
 .rub .rt .ls{display:block;font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rub .rt .sep2{color:#bbb;margin:0 4px}
+.rub .rt.pr{display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.rub .rt.pr .pl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rub .rt.pr .le,.rub .rt.pr .lf{font-size:16px}.rub .rt.pr .ls{margin-top:0}
+.rub .rr{overflow:hidden}
 .rub em{height:30px;background:#f1f2f4;border-radius:8px;overflow:hidden}
 .rub em i{display:block;height:100%;border-radius:8px;transition:width .6s cubic-bezier(.2,.8,.2,1);min-width:4px}
 .rub .rc{font-size:28px;font-weight:900;color:#253746;text-align:right}
@@ -301,6 +305,7 @@ const LEVELS=[
   {nm:"",es:"Me gusta bastante. / Está chévere.",en:"I'm really into it. / It's pretty cool.",fr:"J'aime bien. / C'est sympa."},
   {nm:"Jingle Bells · Christmas lover",es:"¡Me fascina! / ¡Está buenísimo!",en:"I'm obsessed with Christmas! / It's my jam!",fr:"Je kiffe Noël ! / C'est top !"}
 ];
+const SHORT=[{"t": "Grinch", "en": "Bah, humbug!", "fr": "Ça me saoule.", "es": "¡Qué pereza!"}, {"t": "", "en": "Not my cup of tea.", "fr": "Pas trop mon truc.", "es": "No es lo mío."}, {"t": "", "en": "It's alright.", "fr": "Bof.", "es": "Ni fu ni fa."}, {"t": "", "en": "It's pretty cool.", "fr": "C'est sympa.", "es": "Está chévere."}, {"t": "Jingle Bells", "en": "It's my jam!", "fr": "C'est top !", "es": "¡Me fascina!"}];
 const lvl=i=>(i+1)+(LEVELS[i].nm?" · "+LEVELS[i].nm:"");
 const LOCALIDADES=["Usaquén","Chapinero","Santa Fe","San Cristóbal","Usme","Tunjuelito","Bosa","Kennedy","Fontibón","Engativá","Suba","Barrios Unidos","Teusaquillo","Los Mártires","Antonio Nariño","Puente Aranda","La Candelaria","Rafael Uribe Uribe","Ciudad Bolívar","Sumapaz"];
 const VTAG=["🎬 VIDEO 1 · Uruguay","🎬 VIDEO 2 · Canadá","🎬 VIDEO 3 · Francia","🎬 VIDEO 4 · Alemania"];
@@ -459,7 +464,7 @@ if(MODE==="presentador"){
     const i=MOMENTS.indexOf(m);$("#p-pos").textContent=(i+1)+" / "+MOMENTS.length;
     const B=$("#p-body");B.dataset.kind=m.kind;B.innerHTML="";
     if(m.kind==="sep"||m.kind==="fin")B.innerHTML=`<div class="sep"><div class="big${m.kind==="fin"?"":" t"}">${esc(m.big)}</div><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>`;
-    if(m.kind==="scale"||m.kind==="thermo"){B.innerHTML=`<div class="rub"><div class="rh">PROMEDIO · AVERAGE · MOYENNE <b class="ra">–</b><small>/ 5</small></div>${[4,3,2,1,0].map(i=>{const L=LEVELS[i];return `<div class="rr"><div class="rl">${TREES[i]}<div class="rt"><span class="lvn">${esc(lvl(i))}</span><span class="le" lang="en">${esc(L.en)}</span><span class="sep2">·</span><span class="lf" lang="fr">${esc(L.fr)}</span><span class="ls">🇨🇴 ${esc(L.es)}</span></div></div><em><i style="width:0%;background:${COLORS[i]}"></i></em><b class="rc">0</b></div>`;}).join("")}</div>`;}
+    if(m.kind==="scale"||m.kind==="thermo"){B.innerHTML=`<div class="rub"><div class="rh">PROMEDIO · AVERAGE · MOYENNE <b class="ra">–</b><small>/ 5</small></div>${[4,3,2,1,0].map(i=>{const L=LEVELS[i];return `<div class="rr"><div class="rl">${TREES[i]}<div class="rt pr">${(()=>{const K=SHORT[i];return `<span class="pl"><span class="lvn">${i+1}${K.t?" · "+esc(K.t):""}</span><span class="le" lang="en">${esc(K.en)}</span></span><span class="pl"><span class="lf" lang="fr">${esc(K.fr)}</span></span><span class="ls">🇨🇴 ${esc(K.es)}</span>`;})()}</div></div><em><i style="width:0%;background:${COLORS[i]}"></i></em><b class="rc">0</b></div>`;}).join("")}</div>`;}
     if(m.kind==="loc"){B.innerHTML=`<div class="loc"><div class="c1"></div><div class="c2"></div><div class="cols"><h3>🏫 COLEGIOS</h3><div class="cl"></div></div></div>`;}
     if(m.kind==="wall"||m.kind==="build")B.innerHTML=`<div class="wall"></div>`;
     if(m.kind==="spot"){const v=LV[m.video];B.innerHTML=`<div class="rub"><div class="rh">${v.flag} Video ${m.video+1} · ${esc(v.place)}</div>${v.spot.map(w=>`<div class="rr"><div class="rl"><span class="mk"></span><span class="rw" lang="${v.l}">${esc(w)}</span></div><em><i style="width:0%;background:#1BA9A8"></i></em><b class="rc">0</b></div>`).join("")}</div>`;}
