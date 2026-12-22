@@ -440,9 +440,9 @@ function findVoice(tag){const t=tag.toLowerCase();return voices.find(v=>v.lang.r
 function say(text,l,rate){
   if(!text||!text.trim())return;
   if(!("speechSynthesis" in window)){toast("Este navegador no tiene audio de voz. Prueba en Chrome, Edge o Safari.");return;}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[l].tts;u.rate=rate||0.95;
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();if(!voices.length)loadVoices();const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[l].tts;u.rate=rate||0.95;
     const v=findVoice(u.lang);if(v)u.voice=v;else if(voices.length)toast("No encontré una voz en "+LANGS[l].name+" en este dispositivo.");
-    speechSynthesis.speak(u);}catch(e){toast("No se pudo reproducir el audio.");}
+    speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)toast("Sin sonido: revisa que el celular no esté en silencio y suba el volumen.");},1200);}catch(e){toast("No se pudo reproducir el audio.");}
 }
 const spk=(t,l,r,lab)=>`<button type="button" class="spk" data-say="${esc(t)}" data-l="${l}" data-rate="${r}" aria-label="${esc(lab+": "+t)}">${r<0.8?"🐢":"🔊"} ${lab}</button>`;
 const spkBtns=(t,l)=>spk(t,l,0.95,"Escuchar")+spk(t,l,0.6,"Despacio");
