@@ -105,6 +105,8 @@ label{font-weight:700;font-size:14px;display:block;margin-top:10px}
 .disc{position:absolute;left:0;right:250px;top:0;height:520px;border-radius:18px;overflow:hidden;background:#253746}
 .disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .disc img.on{opacity:1}
+.disc .cr{position:absolute;left:12px;bottom:12px;z-index:2;max-width:55%;font:600 11px/1.3 Montserrat,sans-serif;color:#fffe;background:#0008;padding:3px 8px;border-radius:6px;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.disc .cr.on{opacity:1}.disc.rev .cr{display:none}
 .disc .ar{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:#fffc;color:#253746;font-size:28px;font-weight:900;cursor:pointer;z-index:2}
 .disc .ar.l{left:14px}.disc .ar.r{right:14px}
 .disc .dots{position:absolute;bottom:18px;left:0;right:0;text-align:center;z-index:2}.disc .dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff8;margin:0 4px}.disc .dots i.on{background:#fff}
@@ -152,6 +154,21 @@ label{font-weight:700;font-size:14px;display:block;margin-top:10px}
 .rub .rw{font-size:20px;font-weight:800;color:#253746;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rub .mk{display:inline-block;width:28px;font-size:18px;flex:none}
 .rub .rr.no .rw{text-decoration:line-through;color:#B3124B}.rub .rr.ok em i{background:#2f8a52!important}.rub .rr.no em i{background:#B3124B!important}
+/* escala: número | nivel | árbol | expresiones */
+.rub.scl .rr{grid-template-columns:650px 1fr 56px}
+.rl.sc{display:grid;grid-template-columns:34px 150px 44px minmax(0,1fr);column-gap:14px;align-items:center}
+.sc .sn,.so .sn{font-weight:900;color:#B3124B;text-align:left}
+.sc .sn{font-size:26px}
+.sc .sl,.so .sl{font-weight:900;color:#253746;line-height:1.1}
+.sc .sl{font-size:16px}.sc .sl small,.so .sl small{display:block;font-weight:700;color:#777;font-size:11px;margin-top:2px}
+.sc .st svg{width:44px;height:44px;display:block}
+.sc .sx,.so .sx{min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.sc .sx span,.so .sx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .sx .le,.sc .sx .lf{font-size:15px;font-weight:700}.sc .sx .ls{font-size:11px;color:#666}
+.o.so{display:grid;grid-template-columns:20px 74px 34px minmax(0,1fr);column-gap:10px;align-items:center}
+.o.so .sn{font-size:22px}.o.so .sl{font-size:13px}.o.so .sl small{font-size:10px}
+.o.so .st{font-size:0}.o.so .st svg{width:34px;height:34px;display:block}
+.o.so .sx span{white-space:normal;font-size:14px}.o.so .sx .ls{font-size:11px;color:#666;font-weight:600}
 /* localidades */
 .loc{display:grid;grid-template-columns:330px 330px 300px;gap:20px;width:1000px}
 .hb{display:flex;align-items:center;gap:8px;height:29px;font-weight:700;color:#253746;font-size:14px}
@@ -162,6 +179,7 @@ label{font-weight:700;font-size:14px;display:block;margin-top:10px}
 .cols h3{font-size:14px;font-weight:900;letter-spacing:1px;color:#B3124B;margin-bottom:8px}
 .colg{display:flex;justify-content:space-between;border-bottom:2px solid #f1f2f4;padding:5px 0;font-weight:700;font-size:15px;color:#253746}
 .colg b{color:#1BA9A8}
+.cols .cl{height:290px;overflow-y:auto;overscroll-behavior:contain;padding-right:8px;border:2px solid #f1f2f4;border-radius:12px;padding:4px 12px}
 /* muro y nube */
 .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:1000px;height:330px;overflow:hidden;align-content:start}
 .wall div{border-radius:14px;padding:12px 14px;background:#f6f7f9;border-left:6px solid #B3124B;font-weight:800;color:#253746;font-size:18px;line-height:1.2;animation:pop .5s}
@@ -312,12 +330,13 @@ const LANGS={en:{name:"English",short:"EN",tts:"en-US"},fr:{name:"Français",sho
 /* Escala 1 a 5: slangs de Nessa (1 = Grinch, Christmas hater · 5 = Jingle Bells, Christmas lover) */
 const LEVELS=[
   {nm:"Grinch · Christmas hater",es:"¡Qué pereza! / No lo soporto.",en:"Bah, humbug! / I can't stand it.",fr:"Ça me saoule. / Je ne supporte pas ça."},
-  {nm:"",es:"No es lo mío. / No me llama la atención.",en:"It's not my cup of tea.",fr:"Ce n'est pas trop mon truc."},
-  {nm:"",es:"Más o menos. / Ni fu ni fa.",en:"It's alright. / Meh.",fr:"Bof. / Comme ci, comme ça."},
-  {nm:"",es:"Me gusta bastante. / Está chévere.",en:"I'm really into it. / It's pretty cool.",fr:"J'aime bien. / C'est sympa."},
+  {nm:"Poco fan · Not really a fan",es:"No es lo mío. / No me llama la atención.",en:"It's not my cup of tea.",fr:"Ce n'est pas trop mon truc."},
+  {nm:"Más o menos · It's okay",es:"Más o menos. / Ni fu ni fa.",en:"It's alright. / Meh.",fr:"Bof. / Comme ci, comme ça."},
+  {nm:"Me gusta mucho · I like it a lot",es:"Me gusta bastante. / Está chévere.",en:"I'm really into it. / It's pretty cool.",fr:"J'aime bien. / C'est sympa."},
   {nm:"Jingle Bells · Christmas lover",es:"¡Me fascina! / ¡Está buenísimo!",en:"I'm obsessed with Christmas! / It's my jam!",fr:"Je kiffe Noël ! / C'est top !"}
 ];
 const SHORT=[{"t": "Grinch", "en": "Bah, humbug!", "fr": "Ça me saoule.", "es": "¡Qué pereza!"}, {"t": "", "en": "Not my cup of tea.", "fr": "Pas trop mon truc.", "es": "No es lo mío."}, {"t": "", "en": "It's alright.", "fr": "Bof.", "es": "Ni fu ni fa."}, {"t": "", "en": "It's pretty cool.", "fr": "C'est sympa.", "es": "Está chévere."}, {"t": "Jingle Bells", "en": "It's my jam!", "fr": "C'est top !", "es": "¡Me fascina!"}];
+const scRow=i=>{const L=LEVELS[i],[a,b]=L.nm.split(" · ");return `<span class="sn">${i+1}</span><span class="sl">${esc(a)}${b?`<small>${esc(b)}</small>`:""}</span><span class="st">${TREES[i]}</span><span class="sx"><span class="le" lang="en">${esc(L.en)}</span><span class="lf" lang="fr">${esc(L.fr)}</span><span class="ls" lang="es">🇨🇴 ${esc(L.es)}</span></span>`;};
 const lvl=i=>(i+1)+(LEVELS[i].nm?" · "+LEVELS[i].nm:"");
 const LOCALIDADES=["Usaquén","Chapinero","Santa Fe","San Cristóbal","Usme","Tunjuelito","Bosa","Kennedy","Fontibón","Engativá","Suba","Barrios Unidos","Teusaquillo","Los Mártires","Antonio Nariño","Puente Aranda","La Candelaria","Rafael Uribe Uribe","Ciudad Bolívar","Sumapaz"];
 const VTAG=["🎬 VIDEO 1 · Uruguay","🎬 VIDEO 2 · Canadá","🎬 VIDEO 3 · Francia","🎬 VIDEO 4 · Alemania"];
@@ -396,6 +415,7 @@ const MOMENTS=[
 const MBY=Object.fromEntries(MOMENTS.map(m=>[m.id,m]));
 const isQ=m=>m&&!["sep","fin","discover"].includes(m.kind);
 /* Discover the place: carrusel antes de cada video. Solo en la vista presentadora (no se sincroniza a los celulares). */
+const DCR={"uruguay-1": "© Fadesga · CC BY-SA 4.0 · Wikimedia Commons", "uruguay-2": "© Fadesga · CC BY-SA 4.0 · Wikimedia Commons", "uruguay-3": "© Fadesga · CC BY-SA 4.0 · Wikimedia Commons", "canada-1": "© Wilfredo Rodríguez (Wilfredor) · CC BY-SA 4.0 · Wikimedia Commons", "canada-2": "© Broa1304 · CC BY-SA 4.0 · Wikimedia Commons", "canada-3": "© Allen McGregor · CC BY 2.0 · Wikimedia Commons", "france-1": "© Jorge Franganillo · CC BY 2.0 · Wikimedia Commons", "france-2": "© Jorge Franganillo · CC BY 2.0 · Wikimedia Commons", "france-3": "© Yann Caradec · CC BY-SA 2.0 · Wikimedia Commons", "germany-1": "© Ticketautomat · CC BY-SA 3.0 · Wikimedia Commons", "germany-2": "© Kora27 · CC BY-SA 4.0 · Wikimedia Commons", "germany-3": "© Schnobby · CC BY-SA 4.0 · Wikimedia Commons"};
 const DISC={uruguay:{flag:"🇺🇾",en:"Uruguay",fr:"Uruguay"},canada:{flag:"🇨🇦",en:"Canada",fr:"Canada"},france:{flag:"🇫🇷",en:"France",fr:"France"},germany:{flag:"🇩🇪",en:"Germany",fr:"Allemagne"}};
 /* Vocabulario y slangs de los videos (contenido/videos-nessa.txt) */
 const VIDEOS=[
@@ -482,16 +502,16 @@ if(MODE==="presentador"){
     const i=MOMENTS.indexOf(m);$("#p-pos").textContent=(i+1)+" / "+MOMENTS.length;
     const B=$("#p-body");B.dataset.kind=m.kind;B.innerHTML="";
     if(m.kind==="sep"||m.kind==="fin")B.innerHTML=`<div class="sep"><div class="big${m.kind==="fin"?"":" t"}">${esc(m.big)}</div><h2>${esc(m.title)}</h2><p>${esc(m.sub)}</p></div>`;
-    if(m.kind==="scale"||m.kind==="thermo"){B.innerHTML=`<div class="rub"><div class="rh">PROMEDIO · AVERAGE · MOYENNE <b class="ra">–</b><small>/ 5</small></div>${[4,3,2,1,0].map(i=>{const L=LEVELS[i];return `<div class="rr"><div class="rl">${TREES[i]}<div class="rt pr">${(()=>{const K=SHORT[i];return `<span class="pl"><span class="lvn">${i+1}${K.t?" · "+esc(K.t):""}</span><span class="le" lang="en">${esc(K.en)}</span></span><span class="pl"><span class="lf" lang="fr">${esc(K.fr)}</span></span><span class="ls">🇨🇴 ${esc(K.es)}</span>`;})()}</div></div><em><i style="width:0%;background:${COLORS[i]}"></i></em><b class="rc">0</b></div>`;}).join("")}</div>`;}
+    if(m.kind==="scale"||m.kind==="thermo"){B.innerHTML=`<div class="rub scl"><div class="rh">PROMEDIO · AVERAGE · MOYENNE <b class="ra">–</b><small>/ 5</small></div>${[4,3,2,1,0].map(i=>{const L=LEVELS[i];return `<div class="rr"><div class="rl sc">${scRow(i)}</div><em><i style="width:0%;background:${COLORS[i]}"></i></em><b class="rc">0</b></div>`;}).join("")}</div>`;}
     if(m.kind==="loc"){B.innerHTML=`<div class="loc"><div class="c1"></div><div class="c2"></div><div class="cols"><h3>🏫 COLEGIOS</h3><div class="cl"></div></div></div>`;}
     if(m.kind==="wall"||m.kind==="build")B.innerHTML=`<div class="wall"></div>`;
     if(m.kind==="spot"){const v=LV[m.video];B.innerHTML=`<div class="rub"><div class="rh">${v.flag} Video ${m.video+1} · ${esc(v.place)}</div>${v.spot.map(w=>`<div class="rr"><div class="rl"><span class="mk"></span><span class="rw" lang="${v.l}">${esc(w)}</span></div><em><i style="width:0%;background:#1BA9A8"></i></em><b class="rc">0</b></div>`).join("")}</div>`;}
     if(m.kind==="cloud")B.innerHTML=`<div class="cloud"></div>`;
     clearInterval(window.__discT);
     if(m.kind==="discover"){const D=DISC[m.c];$("#p-tag").textContent="🌍 DISCOVER THE PLACE · Where is it? · C'est où ?";
-      B.innerHTML='<div class="disc">'+[1,2,3].map(n=>'<img src="img/discover/'+m.c+'-'+n+'.jpg" alt="Christmas photo '+n+'">').join("")+'<button type="button" class="ar l" aria-label="Foto anterior">‹</button><button type="button" class="ar r" aria-label="Foto siguiente">›</button><div class="dots"><i></i><i></i><i></i></div><button type="button" class="rvb">👀 Reveal</button><div class="rvl"><div class="fl">'+D.flag+'</div><h2 lang="en">'+esc(D.en)+'</h2><p lang="fr">'+esc(D.fr)+'</p><small>ENGLISH · FRANÇAIS</small></div></div>';
-      const W=$(".disc",B),I=$$("img",W),Dt=$$(".dots i",W);let k=0;
-      const show=j=>{k=(j+3)%3;I.forEach((x,i)=>x.classList.toggle("on",i===k));Dt.forEach((x,i)=>x.classList.toggle("on",i===k));};
+      B.innerHTML='<div class="disc">'+[1,2,3].map(n=>'<img src="img/discover/'+m.c+'-'+n+'.jpg" alt="Christmas photo '+n+'">').join("")+[1,2,3].map(n=>'<span class="cr">'+esc(DCR[m.c+'-'+n]||"")+'</span>').join("")+'<button type="button" class="ar l" aria-label="Foto anterior">‹</button><button type="button" class="ar r" aria-label="Foto siguiente">›</button><div class="dots"><i></i><i></i><i></i></div><button type="button" class="rvb">👀 Reveal</button><div class="rvl"><div class="fl">'+D.flag+'</div><h2 lang="en">'+esc(D.en)+'</h2><p lang="fr">'+esc(D.fr)+'</p><small>ENGLISH · FRANÇAIS</small></div></div>';
+      const W=$(".disc",B),I=$$("img,.cr",W),Dt=$$(".dots i",W);let k=0;
+      const show=j=>{k=(j+3)%3;I.forEach((x,i)=>x.classList.toggle("on",i%3===k));Dt.forEach((x,i)=>x.classList.toggle("on",i===k));};
       const auto=()=>{clearInterval(window.__discT);window.__discT=setInterval(()=>show(k+1),4000);};
       show(0);auto();
       $(".ar.l",W).onclick=()=>{show(k-1);auto();};$(".ar.r",W).onclick=()=>{show(k+1);auto();};
@@ -506,10 +526,10 @@ if(MODE==="presentador"){
     if(m.kind==="scale"||m.kind==="thermo"){const a=avg(b),max=Math.max(1,...b.c);$("#p-avg").textContent=fmt(a);$(".ra",B).textContent=a?fmt(a):"–";
       $$(".rr",B).forEach((x,k)=>{const i=4-k,n=b.c[i];$("em i",x).style.width=(n/max*100)+"%";$(".rc",x).textContent=n;x.classList.toggle("top",n>0&&n===max);});}
     if(m.kind==="loc"){const max=Math.max(1,...b.loc);
-      const rows=LOCALIDADES.map((n,i)=>({n,i,v:b.loc[i]})).sort((a,c)=>c.v-a.v||a.i-c.i);
+      const rows=LOCALIDADES.map((n,i)=>({n,i,v:b.loc[i]})).filter(r=>r.v>0).sort((a,c)=>c.v-a.v||a.i-c.i),half=Math.max(1,Math.ceil(rows.length/2));
       const row=r=>`<div class="hb"><span>${esc(r.n)}</span><em><i style="width:${r.v/max*100}%;background:${COLORS[r.i%5]}"></i></em><b>${r.v}</b></div>`;
-      $(".c1",B).innerHTML=rows.slice(0,10).map(row).join("");$(".c2",B).innerHTML=rows.slice(10).map(row).join("");
-      const cs=colegios(b).slice(0,9);$(".cl",B).innerHTML=cs.length?cs.map(c=>`<div class="colg"><span>${esc(c.name)}</span><b>${c.n}</b></div>`).join(""):'<p class="wempty" style="font-size:15px">Aún sin colegios</p>';}
+      $(".c1",B).innerHTML=rows.length?rows.slice(0,half).map(row).join(""):'<p class="wempty" style="font-size:15px">Aún sin respuestas</p>';$(".c2",B).innerHTML=rows.slice(half).map(row).join("");
+      const cs=colegios(b);$(".cl",B).innerHTML=cs.length?cs.map(c=>`<div class="colg"><span>${esc(c.name)}</span><b>${c.n}</b></div>`).join(""):'<p class="wempty" style="font-size:15px">Aún sin colegios</p>';}
     if(m.kind==="spot"){const v=LV[m.video],a=spotOf(sp,m.id),max=Math.max(1,...a.c);$("#p-total").textContent=a.n;
       $$(".rr",B).forEach((x,i)=>{const ok=i!==v.x;x.classList.toggle("ok",curRev&&ok);x.classList.toggle("no",curRev&&!ok);$(".mk",x).textContent=curRev?(ok?"✅":"❌"):"";
         $("em i",x).style.width=(a.c[i]/max*100)+"%";$(".rc",x).textContent=a.c[i];x.classList.toggle("top",!curRev&&a.c[i]>0&&a.c[i]===max);});}
@@ -652,7 +672,7 @@ function render(){
   if(done!==undefined){body.innerHTML=thanks(m,done);return;}
   const showErr=(err,msg)=>{err.textContent=msg;err.classList.toggle("hidden",false);};
   if(m.kind==="scale"||m.kind==="thermo"){
-    body.innerHTML=`<div class="opts" role="radiogroup" aria-label="${esc(m.es)}">${LEVELS.map((L,i)=>`<button type="button" class="o" role="radio" aria-checked="false" data-n="${i+1}"><span>${TREES[i].replace('width="58" height="58"','width="40" height="40"')}</span><div><span class="lvn">${esc(lvl(i))}</span><span class="le" lang="en">${esc(L.en)}</span><span class="lf" lang="fr">${esc(L.fr)}</span><span class="ls">🇨🇴 ${esc(L.es)}</span></div></button>`).join("")}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
+    body.innerHTML=`<div class="opts" role="radiogroup" aria-label="${esc(m.es)}">${LEVELS.map((L,i)=>`<button type="button" class="o so" role="radio" aria-checked="false" data-n="${i+1}">${scRow(i)}</button>`).join("")}</div><button type="button" class="btn" disabled>¡Enviar! 🎁</button><p class="err hidden"></p>`;
     let sel=0;const opts=$$(".o",body),btn=$(".btn",body),err=$(".err",body);
     opts.forEach(o=>o.addEventListener("click",()=>{sel=+o.dataset.n;opts.forEach(x=>{const on=x===o;x.classList.toggle("sel",on);x.setAttribute("aria-checked",on);});btn.disabled=false;}));
     btn.onclick=()=>sel&&send(m,{v:sel},btn,err,sel);
