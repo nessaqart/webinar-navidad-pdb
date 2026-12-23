@@ -101,6 +101,18 @@ label{font-weight:700;font-size:14px;display:block;margin-top:10px}
 #p-body{position:relative}
 .pnav{font-weight:800;color:#1BA9A8;font-size:14px;align-items:center}
 .pnav span{min-width:56px;text-align:center}
+/* discover the place */
+.disc{position:absolute;left:0;right:250px;top:0;height:520px;border-radius:18px;overflow:hidden;background:#253746}
+.disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.disc img.on{opacity:1}
+.disc .ar{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:#fffc;color:#253746;font-size:28px;font-weight:900;cursor:pointer;z-index:2}
+.disc .ar.l{left:14px}.disc .ar.r{right:14px}
+.disc .dots{position:absolute;bottom:18px;left:0;right:0;text-align:center;z-index:2}.disc .dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff8;margin:0 4px}.disc .dots i.on{background:#fff}
+.disc .rvb{position:absolute;right:14px;bottom:14px;z-index:3;border:0;border-radius:14px;background:#B3124B;color:#fff;font:800 18px Montserrat,sans-serif;padding:10px 18px;cursor:pointer}
+.disc .rvl{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;background:#253746e0;color:#fff;text-align:center}
+.disc.rev .rvl{display:flex}.disc.rev .ar,.disc.rev .dots{display:none}
+.disc .rvl .fl{font-size:150px;line-height:1}.disc .rvl h2{font-size:78px;font-weight:900;margin-top:10px;line-height:1}.disc .rvl p{font-size:46px;font-weight:800;color:#F5C518;margin-top:10px}
+.disc .rvl small{font-size:15px;font-weight:700;opacity:.8;margin-top:14px;letter-spacing:1px}
 /* separadores */
 .sep{position:absolute;left:0;right:250px;top:130px}
 .sep .big{font-size:150px;font-weight:900;color:#B3124B;line-height:1}
@@ -368,17 +380,23 @@ const MOMENTS=[
   {id:"1a",kind:"scale",tag:"🎄 MOMENTO 1 · From Christmas hater to Christmas lover",en:"I love decorating my house with the tree, the nativity scene or the lights",fr:"J'adore décorer ma maison avec le sapin, la crèche ou les guirlandes",es:"Me encanta decorar la casa"},
   {id:"1b",kind:"scale",tag:"🎄 MOMENTO 1 · From Christmas hater to Christmas lover",en:"I love Christmas food and sweets",fr:"J'adore les plats et les douceurs de Noël",es:"Me encantan las comidas y dulces navideños"},
   {id:"1c",kind:"scale",tag:"🎄 MOMENTO 1 · From Christmas hater to Christmas lover",en:"I like Christmas music",fr:"J'aime la musique de Noël",es:"Me gusta la música navideña"},
-  {id:"s2",kind:"sep",big:"02",title:"Christmas around the world: los videos",sub:"Momento 2"},
+  {id:"s2",kind:"sep",big:"02",title:"Christmas around the world",sub:"Momento 2"},
+  {id:"da",kind:"discover",c:"uruguay"},
   {id:"wa",...vs(0)},{id:"2a",...vq(0)},{id:"fa",...vb(0)},
+  {id:"db",kind:"discover",c:"canada"},
   {id:"wb",...vs(1)},{id:"2b",...vq(1)},{id:"fb",...vb(1)},
+  {id:"dc",kind:"discover",c:"france"},
   {id:"wc",...vs(2)},{id:"2c",...vq(2)},{id:"fc",...vb(2)},
+  {id:"dd",kind:"discover",c:"germany"},
   {id:"wd",...vs(3)},{id:"2d",...vq(3)},{id:"fd",...vb(3)},
   {id:"s3",kind:"sep",big:"03",title:"My favourite celebration · Ma fête préférée",sub:"Momento 3"},
   {id:"3",kind:"cloud",tag:"✨ MOMENTO 3 · My favourite celebration",en:"What is your favourite celebration? One word or a short phrase",fr:"Quelle est ta fête préférée ? Un mot ou une phrase courte",es:"Tu celebración favorita: una palabra o frase corta",max:40},
   {id:"fin",kind:"fin",big:"🎁",title:"Thank you! Merci ! ¡Gracias!",sub:"Sigue practicando en tu celular: vocabulario, escuchar y Mis frases"}
 ];
 const MBY=Object.fromEntries(MOMENTS.map(m=>[m.id,m]));
-const isQ=m=>m&&!["sep","fin"].includes(m.kind);
+const isQ=m=>m&&!["sep","fin","discover"].includes(m.kind);
+/* Discover the place: carrusel antes de cada video. Solo en la vista presentadora (no se sincroniza a los celulares). */
+const DISC={uruguay:{flag:"🇺🇾",en:"Uruguay",fr:"Uruguay"},canada:{flag:"🇨🇦",en:"Canada",fr:"Canada"},france:{flag:"🇫🇷",en:"France",fr:"France"},germany:{flag:"🇩🇪",en:"Germany",fr:"Allemagne"}};
 /* Vocabulario y slangs de los videos (contenido/videos-nessa.txt) */
 const VIDEOS=[
   {id:"v1",l:"en",place:"Uruguay",words:[
@@ -469,6 +487,15 @@ if(MODE==="presentador"){
     if(m.kind==="wall"||m.kind==="build")B.innerHTML=`<div class="wall"></div>`;
     if(m.kind==="spot"){const v=LV[m.video];B.innerHTML=`<div class="rub"><div class="rh">${v.flag} Video ${m.video+1} · ${esc(v.place)}</div>${v.spot.map(w=>`<div class="rr"><div class="rl"><span class="mk"></span><span class="rw" lang="${v.l}">${esc(w)}</span></div><em><i style="width:0%;background:#1BA9A8"></i></em><b class="rc">0</b></div>`).join("")}</div>`;}
     if(m.kind==="cloud")B.innerHTML=`<div class="cloud"></div>`;
+    clearInterval(window.__discT);
+    if(m.kind==="discover"){const D=DISC[m.c];$("#p-tag").textContent="🌍 DISCOVER THE PLACE · Where is it? · C'est où ?";
+      B.innerHTML='<div class="disc">'+[1,2,3].map(n=>'<img src="img/discover/'+m.c+'-'+n+'.jpg" alt="Christmas photo '+n+'">').join("")+'<button type="button" class="ar l" aria-label="Foto anterior">‹</button><button type="button" class="ar r" aria-label="Foto siguiente">›</button><div class="dots"><i></i><i></i><i></i></div><button type="button" class="rvb">👀 Reveal</button><div class="rvl"><div class="fl">'+D.flag+'</div><h2 lang="en">'+esc(D.en)+'</h2><p lang="fr">'+esc(D.fr)+'</p><small>ENGLISH · FRANÇAIS</small></div></div>';
+      const W=$(".disc",B),I=$$("img",W),Dt=$$(".dots i",W);let k=0;
+      const show=j=>{k=(j+3)%3;I.forEach((x,i)=>x.classList.toggle("on",i===k));Dt.forEach((x,i)=>x.classList.toggle("on",i===k));};
+      const auto=()=>{clearInterval(window.__discT);window.__discT=setInterval(()=>show(k+1),4000);};
+      show(0);auto();
+      $(".ar.l",W).onclick=()=>{show(k-1);auto();};$(".ar.r",W).onclick=()=>{show(k+1);auto();};
+      $(".rvb",W).onclick=e=>{const r=W.classList.toggle("rev");e.currentTarget.textContent=r?"🙈 Hide":"👀 Reveal";};}
     data();
   }
   function data(){
@@ -498,7 +525,7 @@ if(MODE==="presentador"){
     window.__stats.total=total;window.__stats.last=Date.now();data();},e=>{$("#p-total").textContent="⚠";console.error(e);});
   onSnapshot(CONN,s=>{connSnap=s;$("#p-con").textContent=liveCount(s);window.__stats.con=liveCount(s);});
   setInterval(()=>{if(connSnap){$("#p-con").textContent=liveCount(connSnap);window.__stats.con=liveCount(connSnap);}},5000);
-  const go=d=>{const i=MOMENTS.indexOf(cur),n=MOMENTS[Math.max(0,Math.min(MOMENTS.length-1,i+d))];if(n!==cur){cur=n;curRev=false;frame();setMoment(n.id).catch(e=>console.error(e));}};
+  const go=d=>{const i=MOMENTS.indexOf(cur),n=MOMENTS[Math.max(0,Math.min(MOMENTS.length-1,i+d))];if(n!==cur){cur=n;curRev=false;frame();if(n.kind!=="discover")setMoment(n.id).catch(e=>console.error(e));}};
   $("#p-prev").onclick=()=>go(-1);$("#p-next").onclick=()=>go(1);
   document.addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(1);}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(-1);}});
   frame();
@@ -524,7 +551,7 @@ else if(MODE==="control"){
   let cur=null,by=tally([]),docs=[],connSnap=null,sp={};
   const u=new URL(location.href);u.searchParams.set("modo","presentador");$("#c-pres").href=u.href;
   const list=$("#c-list");
-  list.innerHTML=MOMENTS.map((m,i)=>`<button type="button" data-id="${m.id}" class="${isQ(m)?"q":""}">${i+1}. ${esc(isQ(m)?m.tag.replace(/^\S+\s/,"")+" — "+m.es:m.title)}</button>`).join("");
+  list.innerHTML=MOMENTS.filter(m=>m.kind!=="discover").map((m,i)=>`<button type="button" data-id="${m.id}" class="${isQ(m)?"q":""}">${i+1}. ${esc(isQ(m)?m.tag.replace(/^\S+\s/,"")+" — "+m.es:m.title)}</button>`).join("");
   list.onclick=e=>{const b=e.target.closest("button");if(b)setMoment(b.dataset.id).catch(err=>alert("No se pudo cambiar: "+err.message));};
   function draw(){
     $$("button",list).forEach(b=>b.classList.toggle("on",b.dataset.id===(cur&&cur.id)));
