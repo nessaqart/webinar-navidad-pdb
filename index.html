@@ -576,12 +576,12 @@ function findVoice(tag){const t=tag.toLowerCase();return voices.find(v=>v.lang.r
 function say(text,l,rate){
   if(!text||!text.trim())return;
   if(!("speechSynthesis" in window)){toast("Este navegador no tiene audio de voz. Prueba en Chrome, Edge o Safari.");return;}
-  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();if(!voices.length)loadVoices();const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[l].tts;u.rate=rate||0.95;
-    const v=findVoice(u.lang);if(v)u.voice=v;else if(voices.length)toast("No encontré una voz en "+LANGS[l].name+" en este dispositivo.");
-    speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)toast("Sin sonido: revisa que el celular no esté en silencio y suba el volumen.");},1200);}catch(e){toast("No se pudo reproducir el audio.");}
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();if(!voices.length)loadVoices();const parts=text.split("/").map(x=>x.trim()).filter(Boolean);const slow=(rate||0.95)<0.8;const v=findVoice(LANGS[l].tts);if(!v&&voices.length)toast("No encontré una voz en "+LANGS[l].name+" en este dispositivo.");
+    const mk=t=>{const u=new SpeechSynthesisUtterance(t);u.lang=LANGS[l].tts;u.rate=rate||0.95;if(v)u.voice=v;return u;};
+    let i=0;const next=()=>{if(i>=parts.length)return;const u=mk(parts[i++]);if(i<parts.length)u.onend=()=>setTimeout(next,slow?1200:600);speechSynthesis.speak(u);};next();setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)toast("Sin sonido: revisa que el celular no esté en silencio y suba el volumen.");},1200);}catch(e){toast("No se pudo reproducir el audio.");}
 }
 const spk=(t,l,r,lab)=>`<button type="button" class="spk" data-say="${esc(t)}" data-l="${l}" data-rate="${r}" aria-label="${esc(lab+": "+t)}">${r<0.8?"🐢":"🔊"} ${lab}</button>`;
-const spkBtns=(t,l)=>spk(t,l,0.95,"Escuchar")+spk(t,l,0.6,"Despacio");
+const spkBtns=(t,l)=>spk(t,l,0.95,"Escuchar")+spk(t,l,0.5,"Despacio");
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)say(b.dataset.say,b.dataset.l,parseFloat(b.dataset.rate));});
 function copyText(text){
   const done=ok=>toast(ok?"Copiado. Pégalo en el chat.":"No se pudo copiar. Selecciona el texto y cópialo a mano.");
@@ -695,7 +695,7 @@ VIDEOS.forEach(v=>{
   tiles.innerHTML=v.words.map((w,k)=>`<button type="button" class="tile" data-k="${k}" lang="${w.l||v.l}" aria-pressed="false">${esc(w.w)}</button>`).join("");
   function show(k){const w=v.words[k];
     $$(".tile",tiles).forEach(t=>t.setAttribute("aria-pressed",+t.dataset.k===k));
-    const wl=w.l||v.l;detail.innerHTML=`<div class="dw" lang="${wl}">${esc(w.w)}</div><div class="des">${esc(w.es)}</div><p style="margin:8px 0 0"><span lang="${wl}">${esc(w.ex)}</span><br><small class="mut">${esc(w.exEs)}</small></p><div class="drow">${spk(w.w,wl,0.95,"Palabra")}${spk(w.w,wl,0.6,"Despacio")}${spk(w.ex,wl,0.95,"Frase")}<button type="button" class="sbtn pri" data-build>Armar mi frase</button></div>`;
+    const wl=w.l||v.l;detail.innerHTML=`<div class="dw" lang="${wl}">${esc(w.w)}</div><div class="des">${esc(w.es)}</div><p style="margin:8px 0 0"><span lang="${wl}">${esc(w.ex)}</span><br><small class="mut">${esc(w.exEs)}</small></p><div class="drow">${spk(w.w,wl,0.95,"Palabra")}${spk(w.w,wl,0.5,"Despacio")}${spk(w.ex,wl,0.95,"Frase")}<button type="button" class="sbtn pri" data-build>Armar mi frase</button></div>`;
     $("[data-build]",detail).addEventListener("click",()=>buildFrom(wl,w));}
   tiles.addEventListener("click",e=>{const t=e.target.closest(".tile");if(t)show(+t.dataset.k);});
   show(0);
@@ -739,7 +739,7 @@ function buildFrom(l,w){crea.l=l;crea.f=0;crea.k=0;
   $("#crea").scrollIntoView({behavior:"smooth"});}
 const needTxt=f=>()=>{const v=$("#custom").value.trim();if(!v){toast("Escribe una frase primero.");return;}f(v);};
 $("#custom-say").onclick=needTxt(v=>say(v,crea.l,0.95));
-$("#custom-slow").onclick=needTxt(v=>say(v,crea.l,0.6));
+$("#custom-slow").onclick=needTxt(v=>say(v,crea.l,0.5));
 $("#custom-save").onclick=needTxt(v=>save({l:crea.l,text:v}));
 buildCrea();
 
@@ -751,7 +751,7 @@ function buildCel(){$("#sel-cel").value=cel.l;const c=CEL[cel.l];
 function updateCel(){
   const a=$("#cel-what").value.trim(),b=$("#cel-why").value.trim(),c=CEL[cel.l],ok=!!(a&&b),text=ok?c.t(a,b):c.m,d=ok?"":" disabled";
   $("#cel-out").innerHTML=`<p class="otext" lang="${cel.l}" style="${ok?"":"color:#999"}">${esc(text)}</p><div class="drow"><button type="button" class="spk" id="cel-say"${d}>🔊 Escuchar</button><button type="button" class="spk" id="cel-slow"${d}>🐢 Despacio</button><button type="button" class="sbtn pri" id="cel-save"${d}>Guardar</button><button type="button" class="sbtn" id="cel-copy"${d}>Copiar</button></div>`;
-  if(ok){$("#cel-say").onclick=()=>say(text,cel.l,0.95);$("#cel-slow").onclick=()=>say(text,cel.l,0.6);$("#cel-save").onclick=()=>save({l:cel.l,text});$("#cel-copy").onclick=()=>copyText(text);}
+  if(ok){$("#cel-say").onclick=()=>say(text,cel.l,0.95);$("#cel-slow").onclick=()=>say(text,cel.l,0.5);$("#cel-save").onclick=()=>save({l:cel.l,text});$("#cel-copy").onclick=()=>copyText(text);}
 }
 $("#sel-cel").addEventListener("change",function(){cel.l=this.value;buildCel();});
 $("#cel-what").addEventListener("input",updateCel);$("#cel-why").addEventListener("input",updateCel);
